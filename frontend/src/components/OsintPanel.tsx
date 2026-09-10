@@ -63,63 +63,69 @@ export default function OsintPanel({ entities }: OsintPanelProps) {
   };
 
   const getRiskColor = (score: number) => {
-    if (score >= 70) return "text-red-600 bg-red-50 border-red-200";
-    if (score >= 40) return "text-yellow-600 bg-yellow-50 border-yellow-200";
-    return "text-green-600 bg-green-50 border-green-200";
+    if (score >= 70) return "text-threat-critical bg-threat-critical/5 border-threat-critical/30";
+    if (score >= 40) return "text-threat-medium bg-threat-medium/5 border-threat-medium/30";
+    return "text-threat-resolved bg-threat-resolved/5 border-threat-resolved/30";
   };
 
   const getProgressColor = (score: number) => {
-    if (score >= 70) return "bg-red-500";
-    if (score >= 40) return "bg-yellow-500";
-    return "bg-green-500";
+    if (score >= 70) return "bg-threat-critical shadow-[0_0_8px_rgba(183,32,46,0.8)]";
+    if (score >= 40) return "bg-threat-medium shadow-[0_0_8px_rgba(234,179,8,0.8)]";
+    return "bg-threat-resolved shadow-[0_0_8px_rgba(22,163,74,0.8)]";
+  };
+
+  const getFlagColor = (score: number) => {
+    if (score >= 70) return "bg-threat-critical/10 border-threat-critical/20 text-threat-critical";
+    if (score >= 40) return "bg-threat-medium/10 border-threat-medium/20 text-threat-medium";
+    return "bg-threat-resolved/10 border-threat-resolved/20 text-threat-resolved";
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-5 mt-6">
-      <div className="flex items-center gap-2 mb-4">
-        <ShieldAlert className="text-gov-primary" size={20} />
-        <h3 className="text-lg font-semibold text-gray-900">Real-Time Threat Intelligence (OSINT)</h3>
+    <div className="bg-surface-1 rounded border border-border-inactive p-5 mt-6">
+      <div className="flex items-center gap-2 mb-5">
+        <ShieldAlert className="text-primary" size={20} />
+        <h3 className="label-tactical text-text-high">Real-Time Threat Intelligence (OSINT)</h3>
       </div>
       
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {uniqueEntities.map((entity, idx) => (
-          <div key={idx} className={`p-4 rounded-md border ${getRiskColor(entity.osint.risk_score)} flex flex-col`}>
-            <div className="flex justify-between items-start mb-2">
-              <div className="flex items-center gap-2 font-medium">
+          <div key={idx} className={`p-5 rounded border ${getRiskColor(entity.osint.risk_score)} flex flex-col shadow-sm transition-all hover:bg-surface-2`}>
+            <div className="flex justify-between items-start mb-3">
+              <div className="flex items-center gap-2 font-mono font-bold text-sm">
                 {getIcon(entity.type)}
                 <span className="truncate max-w-[200px]" title={entity.value}>{entity.value}</span>
               </div>
               {entity.osint.status && (
-                <span className="text-xs font-bold px-2 py-1 rounded-full bg-white/50 shadow-sm">
+                <span className="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded bg-void/50 border border-border-inactive shadow-sm">
                   {entity.osint.status}
                 </span>
               )}
             </div>
             
-            <div className="mb-2">
-              <div className="flex justify-between text-xs mb-1">
-                <span>Risk Score</span>
+            <div className="mb-4">
+              <div className="flex justify-between text-xs mb-1.5 font-mono">
+                <span className="opacity-80">Risk Score</span>
                 <span className="font-bold">{entity.osint.risk_score}/100</span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-1.5">
-                <div className={`h-1.5 rounded-full ${getProgressColor(entity.osint.risk_score)}`} style={{ width: `${entity.osint.risk_score}%` }}></div>
+              <div className="w-full bg-void rounded-full h-1.5 border border-border-inactive overflow-hidden">
+                <div className={`h-full rounded-full transition-all ${getProgressColor(entity.osint.risk_score)}`} style={{ width: `${entity.osint.risk_score}%` }}></div>
               </div>
             </div>
             
-            <div className="flex flex-wrap gap-1 mb-2 flex-grow">
+            <div className="flex flex-wrap gap-2 mb-3 flex-grow">
               {entity.osint.flags && entity.osint.flags.map((flag, i) => (
-                <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-black/5 border border-black/10">
+                <span key={i} className={`text-[10px] font-mono font-semibold px-2 py-1 rounded border ${getFlagColor(entity.osint.risk_score)}`}>
                   {flag}
                 </span>
               ))}
             </div>
             
-            <div className="text-[10px] opacity-70 flex justify-between items-end mt-2">
+            <div className="text-[10px] font-mono opacity-80 flex justify-between items-end mt-2 uppercase tracking-widest">
               <span className="font-semibold">{entity.osint.source}</span>
             </div>
             
             {entity.osint.details && (
-              <div className="mt-3 pt-3 border-t border-black/10 text-xs opacity-90 font-medium">
+              <div className="mt-4 pt-3 border-t border-current/10 text-xs font-mono opacity-90 leading-relaxed">
                 {entity.osint.details}
               </div>
             )}

@@ -40,34 +40,39 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 selection:bg-gov-primary selection:text-white">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
+    <div className="min-h-screen bg-void flex flex-col justify-center py-12 sm:px-6 lg:px-8 selection:bg-primary/20 selection:text-primary-light">
+      {/* Decorative background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-[20%] left-[30%] w-[40%] h-[40%] rounded-full bg-primary/5 blur-3xl" />
+      </div>
+
+      <div className="relative sm:mx-auto sm:w-full sm:max-w-md">
         <div className="flex justify-center">
-          <div className="w-16 h-16 bg-gov-blue rounded-xl flex items-center justify-center shadow-lg">
-            <Shield className="w-10 h-10 text-white" />
+          <div className="w-16 h-16 bg-primary/10 border border-primary/30 rounded-lg flex items-center justify-center shadow-glow-cyan">
+            <Shield className="w-10 h-10 text-primary" />
           </div>
         </div>
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900 tracking-tight">
+        <h2 className="mt-6 text-center text-3xl font-extrabold text-text-high tracking-tight">
           Restricted Access
         </h2>
-        <p className="mt-2 text-center text-sm text-gray-600">
+        <p className="mt-2 text-center text-sm text-text-muted">
           Authorized government personnel only
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow-xl shadow-gray-200/50 sm:rounded-2xl sm:px-10 border border-gray-100">
+      <div className="relative mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-surface-1 py-8 px-4 sm:rounded-lg sm:px-10 border border-border-inactive">
           <form className="space-y-6" onSubmit={handleSubmit}>
             <div>
-              <label className="block text-sm font-medium text-gray-700">Username</label>
-              <div className="mt-1 relative">
+              <label className="block text-sm font-medium text-text-muted mb-1">Username</label>
+              <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="h-5 w-5 text-gray-400" />
+                  <User className="h-5 w-5 text-text-ghost" />
                 </div>
                 <input
                   type="text"
                   required
-                  className="appearance-none block w-full pl-10 px-3 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-gov-primary focus:border-gov-primary sm:text-sm transition-shadow"
+                  className="appearance-none block w-full pl-10 px-3 py-3 bg-void border border-border-inactive rounded text-text-high placeholder-text-ghost focus:outline-none focus:border-primary focus:shadow-glow-cyan sm:text-sm transition-all font-mono"
                   placeholder="Enter your username"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -76,15 +81,15 @@ export default function AdminLogin() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700">Password</label>
-              <div className="mt-1 relative">
+              <label className="block text-sm font-medium text-text-muted mb-1">Password</label>
+              <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-gray-400" />
+                  <Lock className="h-5 w-5 text-text-ghost" />
                 </div>
                 <input
                   type="password"
                   required
-                  className="appearance-none block w-full pl-10 px-3 py-3 border border-gray-300 rounded-xl shadow-sm placeholder-gray-400 focus:outline-none focus:ring-gov-primary focus:border-gov-primary sm:text-sm transition-shadow"
+                  className="appearance-none block w-full pl-10 px-3 py-3 bg-void border border-border-inactive rounded text-text-high placeholder-text-ghost focus:outline-none focus:border-primary focus:shadow-glow-cyan sm:text-sm transition-all font-mono"
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
@@ -93,12 +98,8 @@ export default function AdminLogin() {
             </div>
 
             {error && (
-              <div className="rounded-xl bg-red-50 p-4 border border-red-100">
-                <div className="flex">
-                  <div className="ml-3">
-                    <h3 className="text-sm font-medium text-red-800">{error}</h3>
-                  </div>
-                </div>
+              <div className="rounded bg-threat-critical/10 p-4 border border-threat-critical/30">
+                <p className="text-sm font-medium text-threat-critical">{error}</p>
               </div>
             )}
 
@@ -106,19 +107,19 @@ export default function AdminLogin() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="group w-full flex justify-center items-center gap-2 py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-gov-blue hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gov-primary transition-all disabled:opacity-70 disabled:cursor-not-allowed"
+                className="group w-full flex justify-center items-center gap-2 py-3 px-4 rounded text-sm font-semibold text-void bg-primary hover:shadow-glow-cyan focus:outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed"
               >
                 {isLoading ? 'Authenticating...' : 'Secure Login'}
                 {!isLoading && <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
               </button>
             </div>
           </form>
-          
-          <div className="mt-6 border-t border-gray-100 pt-6">
+
+          <div className="mt-6 border-t border-border-inactive pt-6">
             <div className="text-center">
-              <button 
+              <button
                 onClick={() => navigate('/')}
-                className="text-sm font-medium text-gov-primary hover:text-red-700 transition-colors"
+                className="text-sm font-medium text-primary hover:text-primary-light transition-colors"
               >
                 Return to Public Portal
               </button>

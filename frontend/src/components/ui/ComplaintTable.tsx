@@ -27,14 +27,14 @@ export default function ComplaintTable({ complaints, loading, onInsights, onRefr
     return (
       <div className="space-y-3">
         {[...Array(5)].map((_, i) => (
-          <div key={i} className="h-12 bg-gray-100 rounded animate-pulse" />
+          <div key={i} className="h-10 bg-surface-2 rounded animate-pulse" />
         ))}
       </div>
     );
   }
 
   if (safeComplaints.length === 0) {
-    return <p className="text-sm text-gray-400 text-center py-8">No complaints found.</p>;
+    return <p className="text-sm text-text-ghost text-center py-8 font-mono">No complaints found.</p>;
   }
 
   return (
@@ -42,54 +42,56 @@ export default function ComplaintTable({ complaints, loading, onInsights, onRefr
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs text-gray-500 uppercase border-b-2 border-gov-primary">
-              <th className="pb-2 pr-3 font-semibold">ID</th>
-              <th className="pb-2 pr-3 font-semibold">Citizen</th>
-              <th className="pb-2 pr-3 font-semibold">Crime Type</th>
-              <th className="pb-2 pr-3 font-semibold">Severity</th>
-              <th className="pb-2 pr-3 font-semibold">Status</th>
-              <th className="pb-2 pr-3 font-semibold">Reply</th>
-              <th className="pb-2 pr-3 font-semibold">Date</th>
-              <th className="pb-2 font-semibold">Actions</th>
+            <tr className="text-left border-b border-border-structural bg-void">
+              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">ID</th>
+              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Citizen</th>
+              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Crime Type</th>
+              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Severity</th>
+              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Status</th>
+              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Reply</th>
+              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Date</th>
+              <th className="pb-2 pt-2 label-tactical text-text-muted">Actions</th>
             </tr>
           </thead>
           <tbody>
-            {paged.map((c) => (
+            {paged.map((c, idx) => (
               <tr
                 key={c.complaint_id}
-                className="border-b border-gray-50 hover:bg-red-50 transition-colors duration-100 cursor-pointer"
+                className={`border-b border-border-inactive hover:bg-surface-2 transition-colors duration-100 cursor-pointer ${
+                  idx % 2 === 0 ? 'bg-surface-1' : 'bg-[#0E1420]'
+                }`}
                 onClick={() => navigate(`/admin/complaints/${c.complaint_id}`)}
               >
-                <td className="py-3 pr-3 font-mono text-xs text-gov-blue">{c.complaint_id}</td>
-                <td className="py-3 pr-3 font-medium text-gray-800 max-w-[120px] truncate">{c.citizen_name}</td>
+                <td className="py-3 pr-3 font-mono text-xs text-primary">{c.complaint_id}</td>
+                <td className="py-3 pr-3 font-medium text-text-high max-w-[120px] truncate">{c.citizen_name}</td>
                 <td className="py-3 pr-3">
                   {c.crime_type ? (
-                    <Badge label={c.crime_type} variant="default" />
-                  ) : <span className="text-gray-300">—</span>}
+                    <Badge label={c.crime_type} variant="info" />
+                  ) : <span className="text-text-ghost">—</span>}
                 </td>
                 <td className="py-3 pr-3">
                   {c.severity ? (
-                    <Badge label={c.severity} variant={severityVariant(c.severity)} />
-                  ) : <span className="text-gray-300">—</span>}
+                    <Badge label={c.severity} variant={severityVariant(c.severity)} dot />
+                  ) : <span className="text-text-ghost">—</span>}
                 </td>
                 <td className="py-3 pr-3">
                   {c.status ? (
                     <Badge label={c.status} variant={statusVariant(c.status)} />
-                  ) : <span className="text-gray-300">—</span>}
+                  ) : <span className="text-text-ghost">—</span>}
                 </td>
                 <td className="py-3 pr-3">
                   {c.reply_text ? (
-                    <div 
-                      className="text-xs text-gray-700 max-w-[150px] truncate border-l-2 border-green-500 pl-2 bg-green-50/50 py-1"
+                    <div
+                      className="text-xs text-text-muted max-w-[150px] truncate border-l-2 border-threat-resolved pl-2 bg-threat-resolved/5 py-1"
                       title={c.reply_text}
                     >
                       {c.reply_text}
                     </div>
                   ) : (
-                    <span className="text-xs text-red-500/80 bg-red-50 px-2 py-0.5 rounded border border-red-100">Not sent</span>
+                    <span className="text-[10px] font-mono uppercase text-threat-critical/80 bg-threat-critical/10 px-2 py-0.5 rounded border border-threat-critical/20">Not sent</span>
                   )}
                 </td>
-                <td className="py-3 pr-3 text-xs text-gray-500">
+                <td className="py-3 pr-3 text-xs text-text-ghost font-mono tabular-nums">
                   {c.created_at ? new Date(c.created_at).toLocaleDateString("en-IN") : "—"}
                 </td>
                 <td className="py-3">
@@ -99,7 +101,7 @@ export default function ComplaintTable({ complaints, loading, onInsights, onRefr
                         e.stopPropagation();
                         onInsights(c.complaint_id);
                       }}
-                      className="flex items-center gap-1 text-xs font-semibold text-gov-blue bg-blue-50 hover:bg-gov-blue hover:text-white px-2.5 py-1.5 rounded border border-blue-200 hover:border-gov-blue transition-all duration-150"
+                      className="flex items-center gap-1 text-[11px] font-mono font-semibold text-primary bg-primary/10 hover:bg-primary hover:text-void px-2.5 py-1.5 rounded border border-primary/30 hover:shadow-glow-cyan transition-all duration-150"
                     >
                       <Brain size={12} />
                       Insights
@@ -109,7 +111,7 @@ export default function ComplaintTable({ complaints, loading, onInsights, onRefr
                         e.stopPropagation();
                         setReplyId(c.complaint_id);
                       }}
-                      className="flex items-center gap-1 text-xs font-semibold text-gray-600 bg-gray-50 hover:bg-gray-200 hover:text-gray-900 px-2.5 py-1.5 rounded border border-gray-200 transition-all duration-150"
+                      className="flex items-center gap-1 text-[11px] font-mono font-semibold text-text-muted bg-transparent hover:bg-surface-2 hover:text-text-high px-2.5 py-1.5 rounded border border-border-structural transition-all duration-150"
                     >
                       <MessageSquare size={12} />
                       Reply
@@ -124,39 +126,39 @@ export default function ComplaintTable({ complaints, loading, onInsights, onRefr
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
-          <span className="text-xs text-gray-400">
+        <div className="flex items-center justify-between mt-4 pt-3 border-t border-border-inactive">
+          <span className="text-xs text-text-ghost font-mono tabular-nums">
             Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, safeComplaints.length)} of {safeComplaints.length}
           </span>
           <div className="flex items-center gap-1">
             <button
               onClick={() => setPage(p => Math.max(0, p - 1))}
               disabled={page === 0}
-              className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30 transition-colors"
+              className="p-1.5 rounded hover:bg-surface-2 disabled:opacity-30 transition-colors text-text-muted"
             >
               <ChevronLeft size={14} />
             </button>
-            <span className="text-xs font-medium text-gray-600 px-2">
+            <span className="text-xs font-mono font-medium text-text-muted px-2 tabular-nums">
               {page + 1} / {totalPages}
             </span>
             <button
               onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
               disabled={page === totalPages - 1}
-              className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-30 transition-colors"
+              className="p-1.5 rounded hover:bg-surface-2 disabled:opacity-30 transition-colors text-text-muted"
             >
               <ChevronRight size={14} />
             </button>
           </div>
         </div>
       )}
-      
+
       {replyId && (
-        <ReplyModal 
-          complaintId={replyId} 
-          onClose={() => setReplyId(null)} 
+        <ReplyModal
+          complaintId={replyId}
+          onClose={() => setReplyId(null)}
           onSuccess={() => {
             if (onRefresh) onRefresh();
-          }} 
+          }}
         />
       )}
     </div>

@@ -1,29 +1,45 @@
-import { Shield } from "lucide-react";
+import { Shield, Search } from "lucide-react";
 
-// Government of India Official Header
+// Tactical Dark Header — Cyber Grievance Intelligence System
 export default function GovHeader() {
   return (
-    <header className="bg-gov-header text-white shadow-md">
-      {/* Top stripe */}
-      <div className="bg-gov-primary px-6 py-1 flex items-center justify-between text-xs">
-        <span className="font-medium tracking-wider">Cyber Grievance Portal</span>
-        <span className="opacity-80">Ministry of Home Affairs — Cyber Crime Division</span>
+    <header className="bg-surface-1 text-text-high border-b border-border-inactive">
+      {/* Top tactical stripe */}
+      <div className="bg-void px-6 py-1.5 flex items-center justify-between border-b border-border-inactive">
+        <span className="label-tactical text-primary-light tracking-widest">
+          Cyber Grievance Portal
+        </span>
+        <span className="text-text-ghost text-[11px] font-mono">
+          Ministry of Home Affairs — Cyber Crime Division
+        </span>
       </div>
 
       {/* Main header bar */}
-      <div className="px-6 py-3 flex items-center gap-4">
-        {/* Seal Icon */}
-        <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center flex-shrink-0 shadow-sm border-2 border-gray-100">
-          <Shield size={24} className="text-gov-primary fill-gov-primary/10" />
+      <div className="px-6 py-3 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          {/* Shield Logo */}
+          <div className="w-10 h-10 rounded bg-primary/10 border border-primary/30 flex items-center justify-center flex-shrink-0">
+            <Shield size={20} className="text-primary" />
+          </div>
+
+          <div>
+            <h1 className="text-lg font-bold tracking-tight leading-tight text-text-high">
+              Cyber Public Grievance System
+            </h1>
+            <p className="text-[11px] text-text-muted font-medium">
+              AI-Powered Complaint Investigation Portal — Official Use Only
+            </p>
+          </div>
         </div>
 
-        <div>
-          <h1 className="text-xl font-bold tracking-tight leading-tight">
-            Cyber Public Grievance System
-          </h1>
-          <p className="text-xs opacity-80 font-medium">
-            AI-Powered Complaint Investigation Portal — Official Use Only
-          </p>
+        {/* Search bar */}
+        <div className="hidden md:flex items-center gap-2 bg-void border border-border-inactive rounded px-3 py-2 w-72 focus-within:border-primary focus-within:shadow-glow-cyan transition-all">
+          <Search size={14} className="text-text-ghost" />
+          <input
+            type="text"
+            placeholder="Search complaints, IPs, entities..."
+            className="bg-transparent text-sm text-text-high placeholder-text-ghost outline-none w-full font-mono text-[13px]"
+          />
         </div>
       </div>
     </header>

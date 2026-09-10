@@ -37,46 +37,46 @@ export default function PipelineDemo() {
 
   const getStepIcon = (idx: number) => {
     switch (idx) {
-      case 0: return <BrainCircuit size={18} className="text-purple-600" />;
-      case 1: return <Network size={18} className="text-blue-600" />;
-      case 2: return <Database size={18} className="text-amber-600" />;
-      case 3: return <Activity size={18} className="text-orange-600" />;
-      case 4: return <ShieldAlert size={18} className="text-red-600" />;
-      case 5: return <CheckCircle2 size={18} className="text-green-600" />;
-      default: return <Activity size={18} />;
+      case 0: return <BrainCircuit size={16} className="text-purple-400" />;
+      case 1: return <Network size={16} className="text-blue-400" />;
+      case 2: return <Database size={16} className="text-amber-400" />;
+      case 3: return <Activity size={16} className="text-orange-400" />;
+      case 4: return <ShieldAlert size={16} className="text-threat-critical" />;
+      case 5: return <CheckCircle2 size={16} className="text-threat-resolved" />;
+      default: return <Activity size={16} className="text-primary" />;
     }
   };
 
   return (
     <div className="space-y-6 max-w-5xl">
-      <div className="bg-white p-5 rounded border border-gray-200 shadow-sm">
-        <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-          <Activity size={20} className="text-gov-primary" /> RAG Pipeline Simulator
+      <div className="bg-surface-1 p-6 rounded border border-border-inactive shadow-sm">
+        <h1 className="text-xl font-bold text-text-high flex items-center gap-2">
+          <Activity size={24} className="text-primary" /> RAG Pipeline Simulator
         </h1>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm font-mono text-text-muted mt-2">
           Interactive demo showing the internal 7-step architecture of the cyber grievance pipeline.
         </p>
       </div>
 
-      <div className="bg-white p-5 rounded border border-gray-200 shadow-sm space-y-4">
-        <label className="block text-sm font-semibold text-gray-800">Input Complaint</label>
+      <div className="bg-surface-1 p-6 rounded border border-border-inactive shadow-sm space-y-4">
+        <label className="block text-xs font-mono font-bold text-text-ghost uppercase tracking-wider">Input Complaint</label>
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           disabled={running}
-          className="w-full border border-gray-200 rounded p-3 text-sm focus:border-gov-primary focus:ring-1 focus:ring-gov-primary outline-none min-h-[100px]"
+          className="w-full bg-void border border-border-inactive rounded p-4 text-sm font-mono text-text-high focus:border-primary focus:shadow-glow-cyan outline-none min-h-[100px] transition-all"
           placeholder="Paste a complaint here..."
         />
         
         <button
           onClick={runPipeline}
           disabled={running}
-          className="bg-gov-primary hover:bg-red-800 text-white text-sm font-semibold px-5 py-2.5 rounded flex items-center gap-2 transition-colors disabled:opacity-50"
+          className="bg-primary hover:shadow-glow-cyan text-void text-sm font-bold uppercase tracking-wider px-6 py-3 rounded flex items-center gap-2 transition-all disabled:opacity-50"
         >
           {running ? (
-            <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+            <span className="animate-spin h-4 w-4 border-2 border-void border-t-transparent rounded-full" />
           ) : (
-            <Play size={16} />
+            <Play size={16} className="fill-current" />
           )}
           {running ? "Processing Pipeline..." : "Run AI Pipeline"}
         </button>
@@ -84,36 +84,36 @@ export default function PipelineDemo() {
 
       {/* Execution Timeline */}
       {(steps.length > 0 || running) && (
-        <div className="bg-gray-50 p-6 rounded border border-gray-200 shadow-sm">
-          <h2 className="font-bold text-gray-800 mb-6 flex items-center justify-between">
-            <span>Execution Trace {demoId && <span className="text-xs text-gray-500 ml-2 font-mono">({demoId})</span>}</span>
-            {running && <span className="text-xs text-gov-primary animate-pulse">Running...</span>}
+        <div className="bg-surface-2 p-6 rounded border border-border-inactive shadow-sm">
+          <h2 className="label-tactical text-text-high mb-6 flex items-center justify-between">
+            <span>Execution Trace {demoId && <span className="text-xs text-primary ml-2 font-mono">({demoId})</span>}</span>
+            {running && <span className="text-xs text-primary animate-pulse font-mono flex items-center gap-2"><Activity size={12}/> Running...</span>}
           </h2>
 
           <div className="space-y-4">
             {steps.map((s, idx) => (
-              <div key={idx} className="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
+              <div key={idx} className="bg-surface-1 border border-border-inactive rounded shadow-sm overflow-hidden">
                 <div 
-                  className="px-4 py-3 bg-gray-50 border-b border-gray-100 flex items-center justify-between cursor-pointer hover:bg-gray-100"
+                  className="px-5 py-3 bg-void border-b border-border-inactive flex items-center justify-between cursor-pointer hover:bg-surface-2 transition-colors"
                   onClick={() => setExpandedStep(expandedStep === idx ? null : idx)}
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="bg-white p-1.5 rounded shadow-sm">
+                  <div className="flex items-center gap-4">
+                    <div className="bg-surface-2 p-2 rounded shadow-sm border border-border-inactive">
                       {getStepIcon(idx)}
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-gray-800">
-                        <span className="text-gray-400 mr-2">[{s.step}/6]</span> 
+                      <p className="text-sm font-bold text-text-high font-mono tracking-tight">
+                        <span className="text-text-ghost mr-2">[{s.step}/6]</span> 
                         {s.name}
                       </p>
-                      <p className="text-xs text-gray-500">Completed in {s.time}s</p>
+                      <p className="text-xs text-text-muted font-mono mt-0.5">Completed in <span className="text-primary">{s.time}s</span></p>
                     </div>
                   </div>
-                  {expandedStep === idx ? <ChevronUp size={16} className="text-gray-400"/> : <ChevronDown size={16} className="text-gray-400"/>}
+                  {expandedStep === idx ? <ChevronUp size={18} className="text-text-ghost"/> : <ChevronDown size={18} className="text-text-ghost"/>}
                 </div>
                 
                 {expandedStep === idx && (
-                  <div className="p-4 bg-slate-900 overflow-x-auto text-xs text-green-400 font-mono">
+                  <div className="p-5 bg-[#0d1117] overflow-x-auto text-xs text-[#0eebe3] font-mono border-t border-border-inactive shadow-inner">
                     <pre>{JSON.stringify(s.data, null, 2)}</pre>
                   </div>
                 )}
@@ -121,9 +121,9 @@ export default function PipelineDemo() {
             ))}
 
             {running && steps.length < 6 && (
-              <div className="flex items-center gap-3 p-4 bg-white border border-dashed border-gray-300 rounded opacity-50">
-                <div className="animate-spin h-5 w-5 border-2 border-gray-400 border-t-transparent rounded-full" />
-                <span className="text-sm font-semibold text-gray-500">Executing step {steps.length + 1}...</span>
+              <div className="flex items-center gap-4 p-5 bg-surface-1 border border-dashed border-border-inactive rounded opacity-70">
+                <div className="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full shadow-glow-cyan" />
+                <span className="text-sm font-mono font-semibold text-text-ghost uppercase tracking-widest">Executing step {steps.length + 1}...</span>
               </div>
             )}
           </div>
@@ -132,5 +132,3 @@ export default function PipelineDemo() {
     </div>
   );
 }
-
-

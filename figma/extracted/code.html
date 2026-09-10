@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CGIS // CYBER GRIEVANCE INTELLIGENCE SYSTEM - Dashboard</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-surface": "#dfe2ee",
+            "on-background": "#dfe2ee",
+            "surface-container-low": "#181c24",
+            "secondary-container": "#0566d9",
+            "secondary": "#adc6ff",
+            "on-secondary": "#002e6a",
+            "primary": "#4cd7f6",
+            "secondary-fixed-dim": "#adc6ff",
+            "surface-container": "#1c2028",
+            "on-tertiary-fixed": "#002113",
+            "surface-variant": "#31353e",
+            "on-secondary-container": "#e6ecff",
+            "surface": "#0f131c",
+            "on-surface": "#dfe2ee",
+            "on-tertiary-fixed-variant": "#005236",
+            "error-container": "#93000a",
+            "on-primary-container": "#00424f",
+            "secondary-fixed": "#d8e2ff",
+            "on-error": "#690005",
+            "tertiary-fixed-dim": "#4edea3",
+            "on-secondary-fixed": "#001a42",
+            "on-primary-fixed-variant": "#004e5c",
+            "surface-bright": "#353942",
+            "tertiary-fixed": "#6ffbbe",
+            "error": "#ffb4ab",
+            "tertiary-container": "#1bbd85",
+            "surface-tint": "#4cd7f6",
+            "on-error-container": "#ffdad6",
+            "primary-fixed": "#acedff",
+            "outline-variant": "#3d494c",
+            "on-tertiary-container": "#00452e",
+            "on-primary": "#003640",
+            "primary-container": "#06b6d4",
+            "surface-container-lowest": "#0a0e16",
+            "on-tertiary": "#003824",
+            "on-primary-fixed": "#001f26",
+            "tertiary": "#4edea3",
+            "background": "#0f131c",
+            "primary-fixed-dim": "#4cd7f6",
+            "on-secondary-fixed-variant": "#004395",
+            "outline": "#869397",
+            "surface-dim": "#0f131c",
+            "inverse-primary": "#00687a",
+            "inverse-on-surface": "#2c3039",
+            "on-surface-variant": "#bcc9cd",
+            "surface-container-highest": "#31353e",
+            "surface-container-high": "#262a33"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "space-xl": "1.5rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1rem",
+            "space-md": "0.75rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Inter"],
+            "label-code-sm": ["JetBrains Mono"],
+            "label-code-md": ["JetBrains Mono"],
+            "headline-xl": ["Inter"],
+            "label-code-lg": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-tactical": ["JetBrains Mono"],
+            "headline-lg": ["Inter"],
+            "headline-xl-mobile": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-code-sm": ["10px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "label-code-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-xl": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "label-code-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-tactical": ["11px", { "lineHeight": "14px", "fontWeight": "600" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "headline-xl-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    /* Custom glow and grid utilities for mission cockpit visual fidelity */
+    .tactical-grid-bg {
+      background-image: linear-gradient(to right, rgba(61, 73, 76, 0.15) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(61, 73, 76, 0.15) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .cyan-glow-border {
+      box-shadow: 0 0 12px rgba(6, 182, 212, 0.18), inset 0 0 8px rgba(6, 182, 212, 0.05);
+    }
+    .red-glow-border {
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.22), inset 0 0 8px rgba(239, 68, 68, 0.08);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body-md antialiased overflow-x-hidden min-h-screen selection:bg-primary-container selection:text-surface">
+<!-- TOP APP BAR -->
+<header class="w-full h-14 px-4 flex items-center justify-between border-b border-outline-variant bg-surface-container-lowest shrink-0 fixed top-0 left-0 right-0 z-50">
+<div class="flex items-center space-x-6">
+<!-- Brand Seal & Identity -->
+<div class="flex items-center space-x-3">
+<div class="w-8 h-8 rounded border border-primary/40 bg-surface-container-high flex items-center justify-center text-primary relative overflow-hidden">
+<span class="material-symbols-outlined text-primary text-lg" data-icon="shield">shield</span>
+<div class="absolute inset-0 bg-primary/10 animate-pulse pointer-events-none"></div>
+</div>
+<div class="flex flex-col">
+<span class="font-label-code-md text-label-code-md tracking-wider uppercase text-primary font-bold">
+            CGIS // CYBER GRIEVANCE INTELLIGENCE SYSTEM
+          </span>
+<span class="font-label-code-sm text-label-code-sm text-outline tracking-widest uppercase">
+            NATIONAL CYBER INCIDENT RESPONSE COMMAND
+          </span>
+</div>
+</div>
+<!-- Quick Telemetry Omnibar Search -->
+<div class="hidden lg:flex items-center relative w-96">
+<span class="material-symbols-outlined absolute left-2.5 text-outline text-sm" data-icon="search">search</span>
+<input class="w-full bg-surface-container-low border border-outline-variant rounded px-8 py-1.5 font-label-code-sm text-label-code-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-150" placeholder="Search by Case ID, IP, UPI VPA, Hash... [Ctrl+K]" type="text"/>
+<span class="absolute right-2.5 px-1 py-0.5 rounded bg-surface-container border border-outline-variant font-label-code-sm text-label-code-sm text-outline">⌘K</span>
+</div>
+</div>
+<!-- Header Actions & Profile -->
+<div class="flex items-center space-x-4">
+<!-- Live Defcon Pulse Pill -->
+<div class="hidden sm:flex items-center space-x-2 px-2.5 py-1 bg-surface-container-high border border-outline-variant rounded">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+</span>
+<span class="font-label-tactical text-label-tactical uppercase tracking-wider text-primary font-bold">
+          DEFCON 3 // LIVE FEED
+        </span>
+</div>
+<!-- Tactical Utility Actions -->
+<div class="flex items-center space-x-1">
+<button class="w-8 h-8 rounded border border-outline-variant bg-surface-container hover:bg-surface-container-high hover:text-primary transition-colors duration-150 flex items-center justify-center text-on-surface-variant relative" title="Notifications">
+<span class="material-symbols-outlined text-sm" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-error-container"></span>
+</button>
+<button class="w-8 h-8 rounded border border-outline-variant bg-surface-container hover:bg-surface-container-high hover:text-primary transition-colors duration-150 flex items-center justify-center text-on-surface-variant" title="Terminal Direct">
+<span class="material-symbols-outlined text-sm" data-icon="terminal">terminal</span>
+</button>
+<button class="w-8 h-8 rounded border border-outline-variant bg-surface-container hover:bg-surface-container-high hover:text-primary transition-colors duration-150 flex items-center justify-center text-on-surface-variant" title="System Tuning">
+<span class="material-symbols-outlined text-sm" data-icon="tune">tune</span>
+</button>
+</div>
+<div class="h-6 w-px bg-outline-variant hidden sm:block"></div>
+<!-- Officer Profile Dropdown Trigger -->
+<div class="flex items-center space-x-2.5 pl-1 cursor-pointer group">
+<div class="w-8 h-8 rounded border border-primary/50 overflow-hidden bg-surface-container-high relative">
+<img class="w-full h-full object-cover" data-alt="Officer Special Agent V. Sharma Lead Cyber Analyst Avatar depicted in high-contrast tactical cyber command lighting with cool cyan rim light, dark ballistic high-collar uniform, and subdued mission monitor glow in the intelligence ops room." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAu5M8MqUoc2uE-VKKt_UBdstzCW2VyPUhyKK-m_sFGV85IDbozZAVS_4GKcaywybZLwXuKg-mi1yZNVtUciZgBcW-gI6mkUIYOWscDCehWcixCocHubUzv_CfEFiyRDrXYro4843LZiTj9hmmTRIvA47Y4RIzwyX6-7eIxOvrsKKNWzt4bCnVqKT1UcpSvfLOI1yqltTVicRpVG_RXslQwA_WJjl4agOdEQXB2rZ-uEwyhojPGoSsv"/>
+</div>
+<div class="hidden xl:flex flex-col text-left">
+<span class="font-label-tactical text-label-tactical text-on-surface font-semibold group-hover:text-primary transition-colors">
+            Special Agent V. Sharma
+          </span>
+<span class="font-label-code-sm text-label-code-sm text-outline">
+            LEAD ANALYST // ID-8092
+          </span>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary text-xs" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+</div>
+</header>
+<!-- SIDE NAVIGATION RAIL -->
+<aside class="fixed left-0 top-14 bottom-0 w-64 flex flex-col justify-between border-r border-outline-variant bg-surface-container-lowest z-40 p-space-sm">
+<!-- Main Nav Section -->
+<div class="flex flex-col space-y-4">
+<!-- Sector Badge -->
+<div class="px-2 py-2 flex items-center justify-between border-b border-outline-variant pb-3">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="security">security</span>
+<div>
+<div class="font-label-tactical text-label-tactical text-primary uppercase font-bold">INTEL OPS</div>
+<div class="font-label-code-sm text-label-code-sm text-outline">SECTOR 04</div>
+</div>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-surface-container border border-outline-variant font-label-code-sm text-label-code-sm text-tertiary">NODE OK</span>
+</div>
+<!-- Navigation Tabs (Dashboard active) -->
+<nav class="space-y-1">
+<!-- Tab 1: Dashboard (ACTIVE) -->
+<a class="bg-surface-container-low text-primary border-l-2 border-primary font-bold flex items-center space-x-3 px-3 py-2.5 rounded transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="dashboard" data-weight="fill">dashboard</span>
+<span class="font-label-tactical text-label-tactical tracking-widest uppercase">Dashboard</span>
+</a>
+<!-- Tab 2: Submit Complaint -->
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low flex items-center space-x-3 px-3 py-2.5 rounded transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="post_add">post_add</span>
+<span class="font-label-tactical text-label-tactical tracking-widest uppercase">Submit Complaint</span>
+</a>
+<!-- Tab 3: Investigator View -->
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low flex items-center space-x-3 px-3 py-2.5 rounded transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="troubleshoot">troubleshoot</span>
+<span class="font-label-tactical text-label-tactical tracking-widest uppercase">Investigator View</span>
+</a>
+<!-- Tab 4: Fraud Network -->
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low flex items-center space-x-3 px-3 py-2.5 rounded transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="hub">hub</span>
+<span class="font-label-tactical text-label-tactical tracking-widest uppercase">Fraud Network</span>
+</a>
+</nav>
+<!-- Tactical Quick CTA -->
+<div class="px-1 pt-2">
+<button class="w-full py-2 bg-surface-container-high hover:bg-primary hover:text-surface border border-outline-variant hover:border-primary text-on-surface font-label-tactical text-label-tactical uppercase tracking-wider rounded transition-all duration-150 flex items-center justify-center space-x-2">
+<span class="material-symbols-outlined text-sm" data-icon="terminal">terminal</span>
+<span>TERMINAL ACCESS</span>
+</button>
+</div>
+</div>
+<!-- Nav Footer Rail -->
+<div class="pt-4 border-t border-outline-variant space-y-1">
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low flex items-center space-x-3 px-3 py-2 rounded transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="data_object">data_object</span>
+<span class="font-label-tactical text-label-tactical tracking-widest uppercase">System Logs</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low flex items-center space-x-3 px-3 py-2 rounded transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="monitor_heart">monitor_heart</span>
+<span class="font-label-tactical text-label-tactical tracking-widest uppercase">Diagnostics</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low flex items-center space-x-3 px-3 py-2 rounded transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-base" data-icon="settings">settings</span>
+<span class="font-label-tactical text-label-tactical tracking-widest uppercase">Node Config</span>
+</a>
+<div class="pt-3 px-3">
+<div class="p-2 rounded bg-surface-container border border-outline-variant/60 flex items-center justify-between">
+<span class="font-label-code-sm text-label-code-sm text-outline">ENCRYPTION: AES-256</span>
+<span class="w-2 h-2 rounded-full bg-tertiary"></span>
+</div>
+</div>
+</div>
+</aside>
+<!-- MAIN OPERATIONAL CONTENT CANVAS -->
+<main class="ml-64 pt-14 min-h-screen tactical-grid-bg p-space-lg space-y-space-lg">
+<!-- PAGE HEADER BAR -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between border-b border-outline-variant pb-space-md pt-2 gap-4">
+<div>
+<div class="flex items-center space-x-2">
+<span class="font-label-code-sm text-label-code-sm text-primary tracking-widest uppercase">LIVE SITUATIONAL ROOM // DECK 01</span>
+<span class="text-outline">/</span>
+<span class="font-label-code-sm text-label-code-sm text-tertiary">SURVEILLANCE ACTIVE</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight uppercase mt-0.5">
+          CYBER THREAT INTELLIGENCE &amp; GRIEVANCE OVERVIEW
+        </h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Real-time incident ingestion, triage telemetry, and threat vector correlation across regional nodes.
+        </p>
+</div>
+<!-- Operational Controls: Time Filter & Export -->
+<div class="flex items-center space-x-3 self-start lg:self-center">
+<!-- Time Filter Pill Group -->
+<div class="flex items-center bg-surface-container-low border border-outline-variant rounded p-0.5">
+<button class="px-3 py-1 bg-primary text-surface font-label-tactical text-label-tactical uppercase font-bold rounded-sm shadow-sm">
+            Last 24 Hours
+          </button>
+<button class="px-3 py-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-tactical text-label-tactical uppercase rounded-sm transition-colors">
+            7 Days
+          </button>
+<button class="px-3 py-1 text-on-surface-variant hover:text-on-surface hover:bg-surface-container font-label-tactical text-label-tactical uppercase rounded-sm transition-colors">
+            30 Days
+          </button>
+</div>
+<!-- Quick Export Action -->
+<button class="flex items-center space-x-1.5 px-3 py-1.5 bg-surface-container border border-outline-variant hover:border-primary text-on-surface font-label-tactical text-label-tactical uppercase rounded transition-colors duration-150">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="file_download">file_download</span>
+<span>QUICK EXPORT</span>
+</button>
+</div>
+</div>
+<!-- METRICS ROW: 4 SLEEK KPI CARDS -->
+<section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+<!-- KPI 1: Total Complaints -->
+<div class="bg-surface-container-low border border-outline-variant rounded p-space-md hover:border-primary/60 transition-colors duration-150 relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant/50">
+<span class="font-label-tactical text-label-tactical text-outline tracking-wider uppercase">TOTAL COMPLAINTS</span>
+<span class="material-symbols-outlined text-primary text-base" data-icon="move_to_inbox">move_to_inbox</span>
+</div>
+<div class="my-3 flex items-baseline justify-between">
+<span class="font-headline-xl text-headline-xl text-on-surface font-bold tracking-tight">14,892</span>
+<div class="flex items-center space-x-1 px-1.5 py-0.5 bg-tertiary-container/20 border border-tertiary/40 rounded text-tertiary">
+<span class="material-symbols-outlined text-xs" data-icon="trending_up">trending_up</span>
+<span class="font-label-code-sm text-label-code-sm font-semibold">+12.4%</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/30 text-outline">
+<span class="font-label-code-sm text-label-code-sm">vs. last week 13,248</span>
+<!-- Micro sparkline SVG -->
+<svg class="w-16 h-4 text-primary" fill="none" viewbox="0 0 64 16">
+<path d="M0 12 L12 10 L24 13 L36 7 L48 9 L64 2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+</svg>
+</div>
+</div>
+<!-- KPI 2: Critical Threats (Neon Red Glow Accent) -->
+<div class="bg-surface-container-low border border-error/50 red-glow-border rounded p-space-md transition-colors duration-150 relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant/50">
+<div class="flex items-center space-x-1.5">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-error opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-error"></span>
+</span>
+<span class="font-label-tactical text-label-tactical text-error tracking-wider uppercase font-bold">CRITICAL THREATS</span>
+</div>
+<span class="material-symbols-outlined text-error text-base" data-icon="warning">warning</span>
+</div>
+<div class="my-3 flex items-baseline justify-between">
+<span class="font-headline-xl text-headline-xl text-error font-bold tracking-tight">342</span>
+<span class="px-1.5 py-0.5 bg-error-container/40 border border-error text-on-error-container font-label-code-sm text-label-code-sm font-bold uppercase rounded">
+            28 UNASSIGNED
+          </span>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/30 text-outline">
+<span class="font-label-code-sm text-label-code-sm text-error/80 font-medium">SLA Escalation Window: &lt; 30m</span>
+<!-- Micro sparkline alert spike -->
+<svg class="w-16 h-4 text-error" fill="none" viewbox="0 0 64 16">
+<path d="M0 14 L15 12 L30 14 L42 2 L50 8 L64 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+</svg>
+</div>
+</div>
+<!-- KPI 3: Processed Cases -->
+<div class="bg-surface-container-low border border-outline-variant rounded p-space-md hover:border-primary/60 transition-colors duration-150 relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant/50">
+<span class="font-label-tactical text-label-tactical text-outline tracking-wider uppercase">PROCESSED CASES</span>
+<span class="material-symbols-outlined text-primary text-base" data-icon="smart_toy">smart_toy</span>
+</div>
+<div class="my-3 flex items-baseline justify-between">
+<span class="font-headline-xl text-headline-xl text-on-surface font-bold tracking-tight">11,204</span>
+<span class="font-label-code-sm text-label-code-sm text-primary font-semibold">75.2% AUTOMATED</span>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/30 text-outline">
+<span class="font-label-code-sm text-label-code-sm">AI Engine v4.8 Active</span>
+<!-- Micro sparkline steady growth -->
+<svg class="w-16 h-4 text-tertiary" fill="none" viewbox="0 0 64 16">
+<path d="M0 13 L14 11 L28 8 L40 6 L52 4 L64 2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+</svg>
+</div>
+</div>
+<!-- KPI 4: Resolution Rate -->
+<div class="bg-surface-container-low border border-outline-variant rounded p-space-md hover:border-tertiary/60 transition-colors duration-150 relative overflow-hidden flex flex-col justify-between">
+<div class="flex items-center justify-between pb-2 border-b border-outline-variant/50">
+<span class="font-label-tactical text-label-tactical text-outline tracking-wider uppercase">RESOLUTION RATE</span>
+<span class="material-symbols-outlined text-tertiary text-base" data-icon="verified">verified</span>
+</div>
+<div class="my-3 flex items-baseline justify-between">
+<span class="font-headline-xl text-headline-xl text-tertiary font-bold tracking-tight">89.4%</span>
+<div class="flex items-center space-x-1 px-1.5 py-0.5 bg-tertiary/10 border border-tertiary/40 rounded text-tertiary font-label-code-sm text-label-code-sm">
+<span>AVG 4.2h</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant/30 text-outline">
+<span class="font-label-code-sm text-label-code-sm">Target Benchmark: 85%</span>
+<!-- Micro sparkline high plateau -->
+<svg class="w-16 h-4 text-tertiary" fill="none" viewbox="0 0 64 16">
+<path d="M0 10 L16 8 L32 5 L44 3 L54 4 L64 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path>
+</svg>
+</div>
+</div>
+</section>
+<!-- ANALYTICS SECTION: 2 GRID PANELS SIDE-BY-SIDE -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Panel 1: Crime Type Distribution (Bar Breakdown) -->
+<div class="lg:col-span-5 bg-surface-container-low border border-outline-variant rounded p-space-md flex flex-col justify-between">
+<div>
+<!-- Panel Header -->
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="bar_chart">bar_chart</span>
+<h2 class="font-label-tactical text-label-tactical uppercase tracking-wider text-on-surface">CRIME TYPE DISTRIBUTION</h2>
+</div>
+<span class="font-label-code-sm text-label-code-sm text-outline">LIVE CLASSIFICATION</span>
+</div>
+<!-- Tactical Bar Representation -->
+<div class="mt-4 space-y-3.5">
+<!-- 1. Phishing -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">Phishing &amp; Social Engineering</span>
+<span class="font-label-code-sm text-label-code-sm text-primary font-bold">42% (6,254)</span>
+</div>
+<div class="w-full h-2 bg-surface-container rounded-sm overflow-hidden flex">
+<div class="h-full bg-primary rounded-sm" style="width: 42%;"></div>
+</div>
+</div>
+<!-- 2. UPI / Banking Fraud -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">UPI / Banking Fraud</span>
+<span class="font-label-code-sm text-label-code-sm text-secondary font-bold">28% (4,169)</span>
+</div>
+<div class="w-full h-2 bg-surface-container rounded-sm overflow-hidden flex">
+<div class="h-full bg-secondary-container rounded-sm" style="width: 28%;"></div>
+</div>
+</div>
+<!-- 3. Ransomware / Extortion -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">Ransomware / Extortion</span>
+<span class="font-label-code-sm text-label-code-sm text-error font-bold">15% (2,233)</span>
+</div>
+<div class="w-full h-2 bg-surface-container rounded-sm overflow-hidden flex">
+<div class="h-full bg-error-container rounded-sm" style="width: 15%;"></div>
+</div>
+</div>
+<!-- 4. Identity Theft -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">Identity &amp; KYC Theft</span>
+<span class="font-label-code-sm text-label-code-sm text-tertiary font-bold">10% (1,489)</span>
+</div>
+<div class="w-full h-2 bg-surface-container rounded-sm overflow-hidden flex">
+<div class="h-full bg-tertiary-container rounded-sm" style="width: 10%;"></div>
+</div>
+</div>
+<!-- 5. DDoS / Botnet -->
+<div>
+<div class="flex justify-between items-center mb-1">
+<span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">DDoS / Botnet Infiltration</span>
+<span class="font-label-code-sm text-label-code-sm text-outline font-bold">5% (744)</span>
+</div>
+<div class="w-full h-2 bg-surface-container rounded-sm overflow-hidden flex">
+<div class="h-full bg-outline rounded-sm" style="width: 5%;"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-3 mt-4 border-t border-outline-variant/40 flex items-center justify-between text-outline font-label-code-sm text-label-code-sm">
+<span>SOURCE: TELEMETRY STREAM #04</span>
+<span class="text-primary hover:underline cursor-pointer">FULL BREAKDOWN →</span>
+</div>
+</div>
+<!-- Panel 2: Complaint Volume Over Time (Luminous Area Graph) -->
+<div class="lg:col-span-7 bg-surface-container-low border border-outline-variant rounded p-space-md flex flex-col justify-between">
+<div>
+<!-- Panel Header -->
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="show_chart">show_chart</span>
+<h2 class="font-label-tactical text-label-tactical uppercase tracking-wider text-on-surface">COMPLAINT VOLUME OVER TIME</h2>
+</div>
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-code-sm text-label-code-sm text-outline">ANOMALY SPIKE DETECTED @ 14:00</span>
+</div>
+</div>
+<!-- Visual Area / Line Graph Canvas -->
+<div class="mt-4 relative h-48 w-full flex items-end">
+<!-- Background Grid Ticks -->
+<div class="absolute inset-0 flex flex-col justify-between pointer-events-none opacity-20">
+<div class="w-full border-b border-outline-variant"></div>
+<div class="w-full border-b border-outline-variant"></div>
+<div class="w-full border-b border-outline-variant"></div>
+<div class="w-full border-b border-outline-variant"></div>
+</div>
+<!-- SVG Vector Area Graphic with Gradient and Peak Highlight -->
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 500 160">
+<defs>
+<lineargradient id="areaGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#4cd7f6" stop-opacity="0.35"></stop>
+<stop offset="100%" stop-color="#4cd7f6" stop-opacity="0.0"></stop>
+</lineargradient>
+<lineargradient id="lineStroke" x1="0" x2="1" y1="0" y2="0">
+<stop offset="0%" stop-color="#0566d9"></stop>
+<stop offset="50%" stop-color="#4cd7f6"></stop>
+<stop offset="70%" stop-color="#ffb4ab"></stop>
+<stop offset="100%" stop-color="#4cd7f6"></stop>
+</lineargradient>
+</defs>
+<!-- Filled Area -->
+<path d="M 0,140 L 40,130 L 100,115 L 180,95 L 260,110 L 330,30 L 410,75 L 500,60 L 500,160 L 0,160 Z" fill="url(#areaGradient)"></path>
+<!-- Stroke Line -->
+<path d="M 0,140 L 40,130 L 100,115 L 180,95 L 260,110 L 330,30 L 410,75 L 500,60" fill="none" stroke="url(#lineStroke)" stroke-linecap="round" stroke-width="2.5"></path>
+<!-- Anomaly High Marker Node at Peak (330, 30) -->
+<circle class="animate-pulse" cx="330" cy="30" fill="#ffb4ab" r="5"></circle>
+<circle cx="330" cy="30" fill="none" r="9" stroke="#ffb4ab" stroke-dasharray="2 2" stroke-width="1.5"></circle>
+</svg>
+<!-- Peak Telemetry Label Floating -->
+<div class="absolute top-2 left-[62%] -translate-x-1/2 bg-surface-container-highest/90 border border-error px-2 py-1 rounded text-center shadow-lg pointer-events-none">
+<span class="font-label-code-sm text-label-code-sm text-error font-bold block">+380% BURST</span>
+<span class="font-label-code-sm text-label-code-sm text-on-surface block">Mule Ring Active</span>
+</div>
+</div>
+<!-- Timestamp Ticks Bar -->
+<div class="w-full flex justify-between pt-2 border-t border-outline-variant font-label-code-sm text-label-code-sm text-outline">
+<span>02:00</span>
+<span>06:00</span>
+<span>10:00</span>
+<span class="text-primary font-bold">14:00 (SPIKE)</span>
+<span>18:00</span>
+<span>22:00</span>
+</div>
+</div>
+<div class="pt-3 mt-2 flex items-center justify-between text-outline font-label-code-sm text-label-code-sm">
+<span>CORRELATION: PHISHING TELEGRAM CAMPAIGN 098</span>
+<span class="text-primary font-mono font-semibold">CONFIDENCE 94.2%</span>
+</div>
+</div>
+</section>
+<!-- RECENT COMPLAINTS TABLE -->
+<section class="bg-surface-container-low border border-outline-variant rounded overflow-hidden">
+<!-- Table Filter Toolbar -->
+<div class="p-space-md border-b border-outline-variant flex flex-col md:flex-row md:items-center justify-between gap-3 bg-surface-container-lowest">
+<div class="flex items-center space-x-3">
+<span class="font-label-tactical text-label-tactical uppercase tracking-wider text-on-surface font-bold">
+            RECENT INCIDENT INGESTION LOG
+          </span>
+<span class="px-2 py-0.5 rounded bg-surface-container border border-outline-variant font-label-code-sm text-label-code-sm text-primary">
+            STREAM ACTIVE
+          </span>
+</div>
+<!-- Filter Category Pills & Search -->
+<div class="flex flex-wrap items-center gap-2">
+<div class="flex items-center bg-surface-container rounded border border-outline-variant p-0.5">
+<button class="px-2.5 py-0.5 bg-primary text-surface font-label-tactical text-label-tactical uppercase font-semibold rounded-sm">
+              All Cases
+            </button>
+<button class="px-2.5 py-0.5 text-on-surface-variant hover:text-on-surface font-label-tactical text-label-tactical uppercase rounded-sm">
+              Critical
+            </button>
+<button class="px-2.5 py-0.5 text-on-surface-variant hover:text-on-surface font-label-tactical text-label-tactical uppercase rounded-sm">
+              Under Review
+            </button>
+<button class="px-2.5 py-0.5 text-on-surface-variant hover:text-on-surface font-label-tactical text-label-tactical uppercase rounded-sm">
+              Escalated
+            </button>
+</div>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-2 top-1.5 text-outline text-xs" data-icon="filter_list">filter_list</span>
+<input class="bg-surface-container border border-outline-variant rounded pl-7 pr-2 py-1 font-label-code-sm text-label-code-sm text-on-surface placeholder-outline focus:outline-none focus:border-primary w-44" placeholder="Filter table records..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Data Table -->
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse font-body-sm">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-lowest text-outline font-label-tactical text-label-tactical uppercase tracking-wider">
+<th class="py-2.5 px-4">Complaint ID</th>
+<th class="py-2.5 px-4">Complainant / Citizen</th>
+<th class="py-2.5 px-4">Crime Classification</th>
+<th class="py-2.5 px-4">Severity</th>
+<th class="py-2.5 px-4">Triage Status</th>
+<th class="py-2.5 px-4">Time Logged</th>
+<th class="py-2.5 px-4 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/40 font-body-sm">
+<!-- Row 1: Critical Ransomware / Pegasus -->
+<tr class="hover:bg-surface-container transition-colors duration-100 group border-l-2 border-l-error">
+<td class="py-2.5 px-4 font-label-code-md text-label-code-md text-primary font-semibold">
+                CGIS-2024-8902
+              </td>
+<td class="py-2.5 px-4 font-medium text-on-surface">
+                Dr. Arvind Menon
+                <span class="block font-label-code-sm text-label-code-sm text-outline">KIMS Healthcare Node</span>
+</td>
+<td class="py-2.5 px-4">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-xs text-error" data-icon="lock">lock</span>
+<span class="text-on-surface">Pegasus Spoofing &amp; Ransomware</span>
+</div>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-error-container/20 border border-error/60 text-error font-label-tactical text-label-tactical font-bold uppercase">
+<span class="w-1.5 h-1.5 rounded-full bg-error mr-1 animate-ping"></span>
+                  CRITICAL
+                </span>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-surface-container border border-outline-variant text-primary font-label-code-sm text-label-code-sm">
+<span class="material-symbols-outlined text-xs" data-icon="bolt">bolt</span>
+<span>AI Triaged</span>
+</span>
+</td>
+<td class="py-2.5 px-4 font-label-code-sm text-label-code-sm text-outline">
+                3m ago
+              </td>
+<td class="py-2.5 px-4 text-right">
+<button class="px-2.5 py-1 bg-surface-container hover:bg-primary hover:text-surface border border-outline-variant hover:border-primary text-on-surface font-label-tactical text-label-tactical uppercase rounded transition-colors duration-150">
+                  View Details
+                </button>
+</td>
+</tr>
+<!-- Row 2: High UPI SIM Swap -->
+<tr class="hover:bg-surface-container transition-colors duration-100 group border-l-2 border-l-secondary">
+<td class="py-2.5 px-4 font-label-code-md text-label-code-md text-primary font-semibold">
+                CGIS-2024-8897
+              </td>
+<td class="py-2.5 px-4 font-medium text-on-surface">
+                Priya Radhakrishnan
+                <span class="block font-label-code-sm text-label-code-sm text-outline">Axis Bank NetBanking</span>
+</td>
+<td class="py-2.5 px-4">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-xs text-secondary" data-icon="sim_card">sim_card</span>
+<span class="text-on-surface">SIM Swap UPI Drain (₹4.8L)</span>
+</div>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-secondary-container/20 border border-secondary/60 text-secondary font-label-tactical text-label-tactical font-bold uppercase">
+                  HIGH
+                </span>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-surface-container border border-outline-variant text-secondary font-label-code-sm text-label-code-sm">
+<span class="material-symbols-outlined text-xs" data-icon="troubleshoot">troubleshoot</span>
+<span>In Investigation</span>
+</span>
+</td>
+<td class="py-2.5 px-4 font-label-code-sm text-label-code-sm text-outline">
+                14m ago
+              </td>
+<td class="py-2.5 px-4 text-right">
+<button class="px-2.5 py-1 bg-surface-container hover:bg-primary hover:text-surface border border-outline-variant hover:border-primary text-on-surface font-label-tactical text-label-tactical uppercase rounded transition-colors duration-150">
+                  View Details
+                </button>
+</td>
+</tr>
+<!-- Row 3: Critical P2P Crypto Mule -->
+<tr class="hover:bg-surface-container transition-colors duration-100 group border-l-2 border-l-error">
+<td class="py-2.5 px-4 font-label-code-md text-label-code-md text-primary font-semibold">
+                CGIS-2024-8891
+              </td>
+<td class="py-2.5 px-4 font-medium text-on-surface">
+                Siddharth Oberoi
+                <span class="block font-label-code-sm text-label-code-sm text-outline">Binance P2P Transit</span>
+</td>
+<td class="py-2.5 px-4">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-xs text-error" data-icon="currency_bitcoin">currency_bitcoin</span>
+<span class="text-on-surface">Binance P2P Mule Layering</span>
+</div>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-error-container/20 border border-error/60 text-error font-label-tactical text-label-tactical font-bold uppercase">
+                  CRITICAL
+                </span>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-surface-container border border-outline-variant text-tertiary font-label-code-sm text-label-code-sm">
+<span class="material-symbols-outlined text-xs" data-icon="travel_explore">travel_explore</span>
+<span>Pending OSINT</span>
+</span>
+</td>
+<td class="py-2.5 px-4 font-label-code-sm text-label-code-sm text-outline">
+                27m ago
+              </td>
+<td class="py-2.5 px-4 text-right">
+<button class="px-2.5 py-1 bg-surface-container hover:bg-primary hover:text-surface border border-outline-variant hover:border-primary text-on-surface font-label-tactical text-label-tactical uppercase rounded transition-colors duration-150">
+                  View Details
+                </button>
+</td>
+</tr>
+<!-- Row 4: High Fake KYC APK -->
+<tr class="hover:bg-surface-container transition-colors duration-100 group border-l-2 border-l-secondary">
+<td class="py-2.5 px-4 font-label-code-md text-label-code-md text-primary font-semibold">
+                CGIS-2024-8884
+              </td>
+<td class="py-2.5 px-4 font-medium text-on-surface">
+                Anita Deshmukh
+                <span class="block font-label-code-sm text-label-code-sm text-outline">WhatsApp Malicious Link</span>
+</td>
+<td class="py-2.5 px-4">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-xs text-secondary" data-icon="android">android</span>
+<span class="text-on-surface">Fake KYC APK Scam (VPA Intercept)</span>
+</div>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-secondary-container/20 border border-secondary/60 text-secondary font-label-tactical text-label-tactical font-bold uppercase">
+                  HIGH
+                </span>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-surface-container border border-outline-variant text-primary font-label-code-sm text-label-code-sm">
+<span class="material-symbols-outlined text-xs" data-icon="bolt">bolt</span>
+<span>AI Triaged</span>
+</span>
+</td>
+<td class="py-2.5 px-4 font-label-code-sm text-label-code-sm text-outline">
+                42m ago
+              </td>
+<td class="py-2.5 px-4 text-right">
+<button class="px-2.5 py-1 bg-surface-container hover:bg-primary hover:text-surface border border-outline-variant hover:border-primary text-on-surface font-label-tactical text-label-tactical uppercase rounded transition-colors duration-150">
+                  View Details
+                </button>
+</td>
+</tr>
+<!-- Row 5: Medium Social Media Phishing -->
+<tr class="hover:bg-surface-container transition-colors duration-100 group border-l-2 border-l-primary">
+<td class="py-2.5 px-4 font-label-code-md text-label-code-md text-primary font-semibold">
+                CGIS-2024-8879
+              </td>
+<td class="py-2.5 px-4 font-medium text-on-surface">
+                Karan Johar
+                <span class="block font-label-code-sm text-label-code-sm text-outline">Instagram Handle Cloned</span>
+</td>
+<td class="py-2.5 px-4">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-xs text-primary" data-icon="person_alert">person_alert</span>
+<span class="text-on-surface">Executive Identity Clone Extortion</span>
+</div>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-primary-container/20 border border-primary/60 text-primary font-label-tactical text-label-tactical font-bold uppercase">
+                  MEDIUM
+                </span>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-surface-container border border-outline-variant text-tertiary font-label-code-sm text-label-code-sm">
+<span class="material-symbols-outlined text-xs" data-icon="travel_explore">travel_explore</span>
+<span>Pending OSINT</span>
+</span>
+</td>
+<td class="py-2.5 px-4 font-label-code-sm text-label-code-sm text-outline">
+                1h 10m ago
+              </td>
+<td class="py-2.5 px-4 text-right">
+<button class="px-2.5 py-1 bg-surface-container hover:bg-primary hover:text-surface border border-outline-variant hover:border-primary text-on-surface font-label-tactical text-label-tactical uppercase rounded transition-colors duration-150">
+                  View Details
+                </button>
+</td>
+</tr>
+<!-- Row 6: Resolved Fraud Case -->
+<tr class="hover:bg-surface-container transition-colors duration-100 group border-l-2 border-l-tertiary">
+<td class="py-2.5 px-4 font-label-code-md text-label-code-md text-primary font-semibold">
+                CGIS-2024-8860
+              </td>
+<td class="py-2.5 px-4 font-medium text-on-surface">
+                Meera Chawla
+                <span class="block font-label-code-sm text-label-code-sm text-outline">ICICI Gateway Freeze</span>
+</td>
+<td class="py-2.5 px-4">
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-xs text-tertiary" data-icon="credit_card_off">credit_card_off</span>
+<span class="text-on-surface">Credit Card OTP Intercept</span>
+</div>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-tertiary-container/20 border border-tertiary/60 text-tertiary font-label-tactical text-label-tactical font-bold uppercase">
+                  LOW
+                </span>
+</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-tertiary/10 border border-tertiary/40 text-tertiary font-label-code-sm text-label-code-sm font-semibold">
+<span class="material-symbols-outlined text-xs" data-icon="check_circle">check_circle</span>
+<span>Resolved</span>
+</span>
+</td>
+<td class="py-2.5 px-4 font-label-code-sm text-label-code-sm text-outline">
+                2h 45m ago
+              </td>
+<td class="py-2.5 px-4 text-right">
+<button class="px-2.5 py-1 bg-surface-container hover:bg-primary hover:text-surface border border-outline-variant hover:border-primary text-on-surface font-label-tactical text-label-tactical uppercase rounded transition-colors duration-150">
+                  View Details
+                </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer Status & Pagination -->
+<div class="p-space-sm bg-surface-container-lowest border-t border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-outline font-label-code-sm text-label-code-sm">
+<div class="flex items-center space-x-2">
+<span>SHOWING 6 OF 14,892 RECORDS</span>
+<span>•</span>
+<span class="text-tertiary flex items-center">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary inline-block mr-1"></span>
+            LIVE SYNC BUFFER: 0.04s
+          </span>
+</div>
+<div class="flex items-center space-x-2">
+<button class="px-2 py-1 bg-surface-container border border-outline-variant rounded hover:text-primary transition-colors disabled:opacity-50" disabled="">
+            PREV
+          </button>
+<span class="px-2 py-1 bg-surface-container border border-primary text-primary font-bold rounded">
+            PAGE 1
+          </span>
+<button class="px-2 py-1 bg-surface-container border border-outline-variant rounded hover:text-primary transition-colors">
+            NEXT
+          </button>
+</div>
+</div>
+</section>
+</main>
+</body></html>

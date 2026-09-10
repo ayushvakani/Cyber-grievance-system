@@ -9,9 +9,9 @@ interface InsightsPanelProps {
 }
 
 const verdictStyle = (verdict: string) => {
-  if (verdict === "CORRECT") return "bg-emerald-100 text-emerald-800 border-emerald-300";
-  if (verdict === "AMBIGUOUS") return "bg-amber-100 text-amber-800 border-amber-300";
-  return "bg-red-100 text-red-800 border-red-300";
+  if (verdict === "CORRECT") return "bg-threat-resolved/10 text-threat-resolved border-threat-resolved/30";
+  if (verdict === "AMBIGUOUS") return "bg-threat-high/10 text-threat-high border-threat-high/30";
+  return "bg-threat-critical/10 text-threat-critical border-threat-critical/30";
 };
 
 const verdictIcon = (verdict: string) => {
@@ -89,87 +89,95 @@ export default function InsightsPanel({ complaintId, onClose }: InsightsPanelPro
     <>
       {/* Overlay */}
       <div
-        className="fixed inset-0 bg-black bg-opacity-30 z-40"
+        className="fixed inset-0 bg-void/80 backdrop-blur-sm z-40"
         onClick={onClose}
       />
 
       {/* Panel */}
-      <div className="fixed top-0 right-0 h-full w-[440px] bg-white shadow-2xl z-50 flex flex-col border-l-4 border-gov-primary overflow-hidden">
+      <div className="fixed top-0 right-0 h-full w-[500px] bg-surface-1 shadow-2xl shadow-void/50 z-50 flex flex-col border-l border-primary/30 overflow-hidden text-text-high">
         {/* Header */}
-        <div className="bg-gov-primary text-white px-5 py-4 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-2">
-            <Brain size={18} />
+        <div className="bg-void border-b border-border-inactive px-5 py-4 flex items-center justify-between flex-shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="p-1.5 bg-primary/10 rounded-md border border-primary/20 text-primary">
+              <Brain size={18} />
+            </div>
             <div>
-              <p className="font-bold text-sm">AI Insights Panel</p>
-              <p className="text-xs opacity-75 font-mono">{complaintId}</p>
+              <p className="font-bold text-sm tracking-wide text-text-high">AI Insights Panel</p>
+              <p className="text-xs text-text-ghost font-mono mt-0.5">{complaintId}</p>
             </div>
           </div>
-          <button onClick={onClose} className="hover:bg-red-800 rounded p-1 transition-colors">
+          <button onClick={onClose} className="text-text-muted hover:text-primary transition-colors hover:bg-surface-2 p-1.5 rounded-md">
             <X size={18} />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 pb-24 space-y-5">
+        <div className="flex-1 overflow-y-auto p-5 pb-24 space-y-6">
           {loading && (
-            <div className="flex flex-col items-center justify-center py-16 gap-3">
-              <Loader2 size={32} className="text-gov-primary animate-spin" />
-              <p className="text-sm text-gray-500 animate-pulse">Generating insights...</p>
-              <p className="text-xs text-gray-400">Running Graph RAG + CRAG pipeline</p>
+            <div className="flex flex-col items-center justify-center py-20 gap-4">
+              <Loader2 size={32} className="text-primary animate-spin shadow-glow-cyan rounded-full" />
+              <p className="text-sm font-mono text-primary animate-pulse tracking-widest uppercase">Generating Insights...</p>
+              <p className="text-xs text-text-ghost font-mono">Running Graph RAG + CRAG Pipeline</p>
             </div>
           )}
 
           {error && (
-            <div className="flex items-center gap-2 text-sm text-gov-alert bg-red-50 border border-red-200 px-4 py-3 rounded">
+            <div className="flex items-center gap-2 text-sm text-threat-critical bg-threat-critical/10 border border-threat-critical/30 px-4 py-3 rounded-lg font-mono">
               <AlertTriangle size={16} />
               {error}
             </div>
           )}
 
           {!loading && data && (
-            <>
+            <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
               {/* CRAG Verdict */}
-              <div>
-                <p className="text-xs text-gray-400 uppercase font-semibold tracking-wide mb-2">CRAG Verdict</p>
-                <div className="flex items-center gap-3">
-                  <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded border text-xs font-bold ${verdictStyle(verdict)}`}>
+              <div className="bg-void border border-border-inactive rounded-lg p-4">
+                <p className="label-tactical text-text-ghost mb-3">CRAG Verdict</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold border ${verdictStyle(verdict)} uppercase tracking-wider`}>
                     {verdictIcon(verdict)}
                     {verdict}
                   </span>
-                  <span className="text-xs text-gray-500">
-                    Avg relevance: <span className="font-semibold text-gray-700">{(avgScore * 100).toFixed(0)}%</span>
+                  <span className="text-xs text-text-muted font-mono bg-surface-2 px-2 py-1 rounded">
+                    Relevance: <span className="font-semibold text-text-high">{(avgScore * 100).toFixed(0)}%</span>
                   </span>
-                  <span className="text-xs text-gray-500">
-                    Confidence: <span className="font-semibold text-gov-blue">{(confidence * 100).toFixed(0)}%</span>
+                  <span className="text-xs text-text-muted font-mono bg-surface-2 px-2 py-1 rounded">
+                    Confidence: <span className="font-semibold text-primary">{(confidence * 100).toFixed(0)}%</span>
                   </span>
                 </div>
               </div>
 
               {/* Fraud Network Alert */}
               {fraudAlert && (
-                <div className="flex items-center gap-2 bg-red-50 border border-red-200 px-4 py-3 rounded text-sm text-gov-alert font-semibold">
-                  <AlertTriangle size={16} />
-                  Fraud Network Detected — possible organised gang involvement
+                <div className="flex items-center gap-3 bg-threat-critical/10 border border-threat-critical/30 px-4 py-3 rounded-lg text-sm text-threat-critical font-semibold shadow-[0_0_15px_rgba(239,68,68,0.1)]">
+                  <AlertTriangle size={18} className="animate-pulse" />
+                  <span className="uppercase tracking-wide text-xs">Fraud Network Detected — possible gang involvement</span>
                 </div>
               )}
 
               {/* Officer Recommendation */}
-              <div>
-                <p className="text-xs text-gray-400 uppercase font-semibold tracking-wide mb-2">Officer Recommendation</p>
-                <div className="bg-gov-bg border border-gray-200 rounded p-4 text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+              <div className="relative">
+                <p className="label-tactical text-primary mb-2 flex items-center gap-2">
+                  <Brain size={14} />
+                  Officer Recommendation
+                </p>
+                <div className="bg-surface-2 border border-border-inactive rounded-lg p-5 text-sm text-text-high leading-relaxed whitespace-pre-wrap font-mono shadow-inner">
                   {officer_recommendation}
+                  {isGenerating && (
+                    <span className="inline-block w-2 h-4 ml-1 bg-primary animate-pulse align-middle" />
+                  )}
                 </div>
               </div>
 
               {/* Suggested Actions */}
               {suggested_actions.length > 0 && (
                 <div>
-                  <p className="text-xs text-gray-400 uppercase font-semibold tracking-wide mb-2">Suggested Actions</p>
-                  <ul className="space-y-2">
+                  <p className="label-tactical text-text-ghost mb-3">Suggested Actions</p>
+                  <ul className="space-y-2 bg-void border border-border-inactive rounded-lg p-4">
                     {suggested_actions.map((action: string, i: number) => (
-                      <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
-                        <ChevronRight size={14} className="text-gov-primary mt-0.5 flex-shrink-0" />
-                        {action}
+                      <li key={i} className="flex items-start gap-3 text-sm text-text-high font-mono">
+                        <span className="text-primary mt-0.5 flex-shrink-0 opacity-70">[{i + 1}]</span>
+                        <span className="leading-relaxed">{action}</span>
                       </li>
                     ))}
                   </ul>
@@ -179,7 +187,7 @@ export default function InsightsPanel({ complaintId, onClose }: InsightsPanelPro
               {/* Related Case IDs */}
               {insights?.related_case_ids?.length > 0 && (
                 <div>
-                  <p className="text-xs text-gray-400 uppercase font-semibold tracking-wide mb-2">Related Cases</p>
+                  <p className="label-tactical text-text-ghost mb-3">Related Cases</p>
                   <div className="flex flex-wrap gap-2">
                     {insights.related_case_ids.map((id: string) => (
                       <button 
@@ -188,7 +196,7 @@ export default function InsightsPanel({ complaintId, onClose }: InsightsPanelPro
                           onClose();
                           navigate(`/admin/complaints/${id}`);
                         }}
-                        className="text-xs font-mono bg-blue-50 text-gov-blue border border-blue-200 px-2 py-1 rounded hover:bg-blue-100 transition-colors cursor-pointer"
+                        className="text-xs font-mono bg-primary/10 text-primary border border-primary/30 px-3 py-1.5 rounded hover:bg-primary/20 hover:shadow-glow-cyan transition-all cursor-pointer"
                       >
                         {id}
                       </button>
@@ -196,7 +204,7 @@ export default function InsightsPanel({ complaintId, onClose }: InsightsPanelPro
                   </div>
                 </div>
               )}
-            </>
+            </div>
           )}
         </div>
       </div>

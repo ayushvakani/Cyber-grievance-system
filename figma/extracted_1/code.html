@@ -1,0 +1,465 @@
+<!DOCTYPE html><html class="dark" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>CGIS // SECURE GRIEVANCE INTAKE &amp; TRIAGE ENGINE</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;family=JetBrains+Mono:wght@100..900&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-surface": "#dfe2ee",
+            "on-background": "#dfe2ee",
+            "surface-container-low": "#181c24",
+            "secondary-container": "#0566d9",
+            "secondary": "#adc6ff",
+            "on-secondary": "#002e6a",
+            "primary": "#4cd7f6",
+            "secondary-fixed-dim": "#adc6ff",
+            "surface-container": "#1c2028",
+            "on-tertiary-fixed": "#002113",
+            "surface-variant": "#31353e",
+            "on-secondary-container": "#e6ecff",
+            "surface": "#0f131c",
+            "on-surface": "#dfe2ee",
+            "on-tertiary-fixed-variant": "#005236",
+            "error-container": "#93000a",
+            "on-primary-container": "#00424f",
+            "secondary-fixed": "#d8e2ff",
+            "on-error": "#690005",
+            "tertiary-fixed-dim": "#4edea3",
+            "on-secondary-fixed": "#001a42",
+            "on-primary-fixed-variant": "#004e5c",
+            "surface-bright": "#353942",
+            "tertiary-fixed": "#6ffbbe",
+            "error": "#ffb4ab",
+            "tertiary-container": "#1bbd85",
+            "surface-tint": "#4cd7f6",
+            "on-error-container": "#ffdad6",
+            "primary-fixed": "#acedff",
+            "outline-variant": "#3d494c",
+            "on-tertiary-container": "#00452e",
+            "on-primary": "#003640",
+            "primary-container": "#06b6d4",
+            "surface-container-lowest": "#0a0e16",
+            "on-tertiary": "#003824",
+            "on-primary-fixed": "#001f26",
+            "tertiary": "#4edea3",
+            "background": "#0f131c",
+            "primary-fixed-dim": "#4cd7f6",
+            "on-secondary-fixed-variant": "#004395",
+            "outline": "#869397",
+            "surface-dim": "#0f131c",
+            "inverse-primary": "#00687a",
+            "inverse-on-surface": "#2c3039",
+            "on-surface-variant": "#bcc9cd",
+            "surface-container-highest": "#31353e",
+            "surface-container-high": "#262a33"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "space-xl": "1.5rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1rem",
+            "space-md": "0.75rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Inter"],
+            "label-code-sm": ["JetBrains Mono"],
+            "label-code-md": ["JetBrains Mono"],
+            "headline-xl": ["Inter"],
+            "label-code-lg": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-tactical": ["JetBrains Mono"],
+            "headline-lg": ["Inter"],
+            "headline-xl-mobile": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+            "label-code-sm": ["10px", {"lineHeight": "14px", "fontWeight": "500"}],
+            "label-code-md": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+            "headline-xl": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+            "label-code-lg": ["14px", {"lineHeight": "20px", "fontWeight": "500"}],
+            "headline-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+            "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+            "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}],
+            "label-tactical": ["11px", {"lineHeight": "14px", "fontWeight": "600"}],
+            "headline-lg": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+            "headline-xl-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+            "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #0a0e16;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #3d494c;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #4cd7f6;
+    }
+  </style>
+</head>
+<body class="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary selection:text-on-primary min-h-screen flex flex-col font-body-md overflow-x-hidden">
+<!-- TopNavBar (Shared Component Execution) -->
+<header class="w-full h-14 px-4 flex items-center justify-between border-b border-outline-variant bg-surface-container-lowest dark:bg-surface-container-lowest shrink-0 z-50 fixed top-0 left-0">
+<div class="flex items-center space-x-4"><div class="flex items-center space-x-3"><div class="flex items-center space-x-2 border-r border-outline-variant pr-3"><div class="w-7 h-7 bg-surface-container border border-primary/40 flex items-center justify-center"><span class="material-symbols-outlined text-primary text-base" data-icon="account_balance">account_balance</span></div><div class="flex flex-col"><span class="font-label-tactical text-[9px] uppercase tracking-widest text-outline leading-none font-bold">GOVT OF INDIA // MHA // I4C</span><span class="font-label-code-md text-label-code-sm tracking-wider uppercase text-primary font-bold">CERT-In / CGIS PORTAL</span></div></div><div class="hidden lg:flex items-center space-x-2 bg-surface-container-low px-2 py-1 border border-outline-variant"><span class="material-symbols-outlined text-primary text-sm" data-icon="search">search</span><input class="bg-transparent border-0 p-0 text-on-surface text-label-tactical font-label-tactical placeholder-outline focus:ring-0 w-64 focus:outline-none uppercase" placeholder="QUERY IOC / 1930 TICKET / COMPLAINT ID..." type="text"></div></div></div>
+<div class="flex items-center space-x-4">
+<!-- DEFCON Live Status Pill -->
+<div class="hidden sm:flex items-center space-x-2 bg-surface-container px-2.5 py-1 border border-outline-variant"><span class="w-2 h-2 rounded-none bg-tertiary animate-pulse"></span><span class="font-label-tactical text-label-tactical text-tertiary uppercase font-bold tracking-wider">1930 HELPLINE // LIVE SYNC</span><span class="h-3 w-px bg-outline-variant mx-1"></span><span class="font-label-code-sm text-[10px] text-primary uppercase">I4C-NCRP</span></div>
+<!-- Trailing Icon Actions -->
+<div class="flex items-center space-x-1">
+<button class="w-8 h-8 flex items-center justify-center bg-surface-container-lowest border border-outline-variant hover:bg-surface-container dark:hover:bg-surface-container hover:text-primary transition-colors duration-150 text-on-surface-variant focus:ring-1 focus:ring-primary active:bg-surface-container-high" title="Notifications">
+<span class="material-symbols-outlined text-base" data-icon="notifications">notifications</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center bg-surface-container-lowest border border-outline-variant hover:bg-surface-container dark:hover:bg-surface-container hover:text-primary transition-colors duration-150 text-on-surface-variant focus:ring-1 focus:ring-primary active:bg-surface-container-high" title="Terminal">
+<span class="material-symbols-outlined text-base" data-icon="terminal">terminal</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center bg-surface-container-lowest border border-outline-variant hover:bg-surface-container dark:hover:bg-surface-container hover:text-primary transition-colors duration-150 text-on-surface-variant focus:ring-1 focus:ring-primary active:bg-surface-container-high" title="Tune System">
+<span class="material-symbols-outlined text-base" data-icon="tune">tune</span>
+</button>
+</div>
+<div class="h-4 w-px bg-outline-variant"></div>
+<!-- Lead Cyber Analyst Identity -->
+<div class="flex items-center space-x-2.5">
+<div class="w-7 h-7 bg-surface-container-high border border-primary flex items-center justify-center relative">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="shield_person">shield_person</span>
+<div class="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 bg-primary"></div>
+</div>
+<div class="flex flex-col text-left">
+<span class="font-label-code-sm text-label-code-sm font-semibold text-on-surface tracking-wide">Special Agent V. Sharma</span>
+<span class="font-label-code-sm text-[9px] leading-tight text-outline uppercase tracking-wider">Lead Cyber Analyst</span>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Container -->
+<div class="pt-14 flex flex-1 w-full relative">
+<!-- SideNavBar / Tactical Rail (Shared Component Execution) -->
+<aside class="fixed left-0 top-14 bottom-0 w-64 flex flex-col justify-between border-r border-outline-variant bg-surface-container-lowest dark:bg-surface-container-lowest z-40 p-space-sm">
+<!-- Rail Header -->
+<div class="space-y-4">
+<div class="flex items-center space-x-2.5 px-2 py-2 border-b border-outline-variant/60">
+<div class="w-6 h-6 border border-outline-variant bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-xs" data-icon="token">token</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-tactical text-label-tactical text-primary uppercase font-bold">INTEL OPS</span>
+<span class="font-label-code-sm text-label-code-sm text-outline">SECTOR 04</span>
+</div>
+</div>
+<!-- Tab Links (Submit Complaint Active) -->
+<nav class="space-y-1">
+<!-- Item 1: Dashboard -->
+<a class="w-full flex items-center space-x-2.5 px-3 py-2 text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="dashboard">dashboard</span>
+<span class="font-label-tactical text-label-tactical tracking-widest uppercase">Dashboard</span>
+</a>
+<!-- Item 2: Submit Complaint [ACTIVE TAB] -->
+<a class="w-full flex items-center space-x-2.5 px-3 py-2 bg-surface-container-low text-primary border-l-2 border-primary font-bold transition-all duration-150 shadow-[inset_0_0_12px_rgba(6,182,212,0.12)]" href="#">
+<span class="material-symbols-outlined text-lg text-primary" data-icon="post_add">post_add</span>
+<span class="font-label-tactical text-label-tactical tracking-widest uppercase">Submit Complaint</span>
+<span class="ml-auto w-1.5 h-1.5 bg-primary animate-ping"></span>
+</a>
+<!-- Item 3: Investigator View -->
+<a class="w-full flex items-center space-x-2.5 px-3 py-2 text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="troubleshoot">troubleshoot</span>
+<span class="font-label-tactical text-label-tactical tracking-widest uppercase">Investigator View</span>
+</a>
+<!-- Item 4: Fraud Network -->
+<a class="w-full flex items-center space-x-2.5 px-3 py-2 text-on-surface-variant dark:text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-lg" data-icon="hub">hub</span>
+<span class="font-label-tactical text-label-tactical tracking-widest uppercase">Fraud Network</span>
+</a>
+</nav>
+<!-- Operational Quick CTA -->
+<div class="px-2 pt-2">
+<button class="w-full py-2 px-3 border border-outline-variant bg-surface-container hover:border-primary hover:text-primary transition-all flex items-center justify-between text-on-surface-variant">
+<span class="font-label-tactical text-label-tactical uppercase tracking-wider text-left">TERMINAL ACCESS</span>
+<span class="material-symbols-outlined text-xs" data-icon="keyboard_arrow_right">keyboard_arrow_right</span>
+</button>
+</div>
+</div>
+<!-- Rail Footer -->
+<div class="space-y-3 pt-3 border-t border-outline-variant/60">
+<div class="px-2 font-label-code-sm text-label-code-sm text-outline uppercase tracking-wider">SYSTEM TELEMETRY</div>
+<div class="space-y-1">
+<a class="w-full flex items-center space-x-2 px-2 py-1 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="data_object">data_object</span>
+<span class="font-label-code-sm text-label-code-sm">System Logs</span>
+</a>
+<a class="w-full flex items-center space-x-2 px-2 py-1 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="monitor_heart">monitor_heart</span>
+<span class="font-label-code-sm text-label-code-sm">Diagnostics</span>
+</a>
+<a class="w-full flex items-center space-x-2 px-2 py-1 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-sm" data-icon="settings">settings</span>
+<span class="font-label-code-sm text-label-code-sm">Node Config</span>
+</a>
+</div>
+<div class="px-2 pt-2 border-t border-outline-variant/40 flex items-center justify-between text-[10px] font-label-code-sm text-outline">
+<span class="">HOST: IND-NODE-09</span>
+<span class="text-tertiary">UP: 99.98%</span>
+</div>
+</div>
+</aside>
+<!-- Workspace Content (Intake Portal Canvas) -->
+<main class="ml-64 flex-1 p-space-xl min-w-0 flex flex-col items-center">
+<!-- Breadcrumbs and Pipeline Meta -->
+<div class="w-full max-w-5xl mb-space-md flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/40 pb-2">
+<div class="flex items-center space-x-2 font-label-tactical text-label-tactical tracking-widest text-outline">
+<span class="text-on-surface-variant">INTEL OPS</span>
+<span class="">//</span>
+<span class="text-on-surface-variant">INTAKE PIPELINE</span>
+<span class="">//</span>
+<span class="text-primary font-bold">NEW INCIDENT INGESTION</span>
+</div>
+<div class="flex items-center space-x-3 font-label-code-sm text-label-code-sm">
+<span class="text-outline">SESSION:</span>
+<span class="bg-surface-container-low px-2 py-0.5 border border-outline-variant text-primary font-semibold">SES-20250228-TX9</span>
+<span class="w-1.5 h-1.5 bg-primary"></span>
+<span class="text-outline">ENCLAVE: SECURE_VAULT_B</span>
+</div>
+</div>
+<!-- Header Banner & Security Guarantees -->
+<div class="w-full max-w-5xl mb-space-sm bg-surface-container-lowest border-l-2 border-primary border-t border-r border-b border-outline-variant px-3 py-2 flex flex-wrap items-center justify-between gap-2"><div class="flex items-center space-x-2"><span class="material-symbols-outlined text-primary text-sm" data-icon="gavel">gavel</span><span class="font-label-tactical text-label-tactical uppercase tracking-wider text-on-surface font-bold">LEGAL MANDATE // BHARATIYA NYAYA SANHITA (BNS) &amp; IT ACT 2000</span><span class="bg-primary/10 text-primary border border-primary/40 px-1.5 py-0.5 font-label-code-sm text-[9px]">OFFICIAL USE ONLY</span></div><div class="flex items-center space-x-3 text-outline font-label-code-sm text-[10px]"><span class="">SEC. 43A, 66D, 72A IT ACT</span><span class="">//</span><span class="text-tertiary flex items-center space-x-1"><span class="material-symbols-outlined text-xs" data-icon="verified_user">verified_user</span><span class="">DPDP ACT 2023 COMPLIANT</span></span></div></div><div class="w-full max-w-5xl mb-space-lg bg-surface-container-low border border-outline-variant p-space-lg relative overflow-hidden">
+<div class="absolute -right-12 -top-12 w-48 h-48 bg-primary/5 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
+<div><div class="flex items-center space-x-2.5 mb-1"><span class="material-symbols-outlined text-primary text-2xl" data-icon="verified">verified</span><h1 class="font-headline-lg text-headline-lg text-on-surface uppercase tracking-tight">NATIONAL CYBER CRIME REPORTING INTAKE &amp; TRIAGE ENGINE</h1></div><p class="font-label-code-md text-label-code-md text-on-surface-variant flex flex-wrap items-center gap-2"><span class="material-symbols-outlined text-tertiary text-xs" data-icon="verified_user">verified_user</span><span class="">Ministry of Home Affairs (MHA) // Indian Cyber Crime Coordination Centre (I4C) // CERT-In Automated Triage Hub</span></p></div>
+<div class="flex items-center space-x-2 bg-surface-container-lowest px-3 py-2 border border-outline-variant shrink-0">
+<span class="material-symbols-outlined text-primary text-base" data-icon="bolt">bolt</span>
+<div class="flex flex-col">
+<span class="font-label-code-sm text-[10px] text-outline uppercase leading-none">PIPELINE THROUGHPUT</span>
+<span class="font-label-tactical text-label-tactical text-primary font-bold">LLM PARSER READY // ZERO-STORE PRIVACY</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Form Container -->
+<div class="w-full max-w-5xl bg-surface-container-low border border-outline-variant shadow-[0_0_24px_rgba(6,182,212,0.06)] relative mb-space-xl">
+<!-- Pipeline Stage Indicator -->
+<div class="grid grid-cols-1 md:grid-cols-4 border-b border-outline-variant bg-surface-container-lowest"><div class="px-4 py-3 border-b md:border-b-0 md:border-r border-outline-variant flex items-center space-x-3 bg-surface-container-low relative"><div class="w-2 h-full bg-primary absolute left-0 top-0"></div><div class="w-6 h-6 bg-primary text-on-primary font-label-tactical text-label-tactical font-bold flex items-center justify-center shrink-0">01</div><div class="flex flex-col"><span class="font-label-tactical text-label-tactical uppercase text-primary font-bold">1. BNS Grievance Details</span><span class="font-label-code-sm text-[10px] text-tertiary flex items-center space-x-1"><span class="w-1.5 h-1.5 bg-tertiary"></span><span class="">Citizen Ingestion</span></span></div></div><div class="px-4 py-3 border-b md:border-b-0 md:border-r border-outline-variant flex items-center space-x-3 opacity-60"><div class="w-6 h-6 border border-outline bg-surface text-outline font-label-tactical text-label-tactical font-bold flex items-center justify-center shrink-0">02</div><div class="flex flex-col"><span class="font-label-tactical text-label-tactical uppercase text-on-surface">2. I4C Entity Triage</span><span class="font-label-code-sm text-[10px] text-outline">NPCI, VPA &amp; IP Parser</span></div></div><div class="px-4 py-3 border-b md:border-b-0 md:border-r border-outline-variant flex items-center space-x-3 opacity-60"><div class="w-6 h-6 border border-outline bg-surface text-outline font-label-tactical text-label-tactical font-bold flex items-center justify-center shrink-0">03</div><div class="flex flex-col"><span class="font-label-tactical text-label-tactical uppercase text-on-surface">3. CERT-In / OSINT Sync</span><span class="font-label-code-sm text-[10px] text-outline">C2 Infrastructure Match</span></div></div><div class="px-4 py-3 flex items-center space-x-3 opacity-60"><div class="w-6 h-6 border border-outline bg-surface text-outline font-label-tactical text-label-tactical font-bold flex items-center justify-center shrink-0">04</div><div class="flex flex-col"><span class="font-label-tactical text-label-tactical uppercase text-on-surface">4. State Police Dispatch</span><span class="font-label-code-sm text-[10px] text-outline">FIR &amp; Freeze Requisition</span></div></div></div>
+<form class="p-space-lg space-y-space-xl" onsubmit="event.preventDefault();">
+<!-- Section 1: Complainant Metadata -->
+<div class="space-y-space-md">
+<div class="flex items-center justify-between border-b border-outline-variant/60 pb-2"><div class="flex items-center space-x-2"><span class="material-symbols-outlined text-primary text-sm" data-icon="badge">badge</span><span class="font-label-tactical text-label-tactical uppercase tracking-wider text-on-surface font-bold">SECTION 1 // COMPLAINANT METADATA &amp; JURISDICTION TELEMETRY</span></div><div class="flex items-center space-x-2"><span class="font-label-code-sm text-label-code-sm text-primary bg-primary/5 border border-primary/40 px-2 py-0.5 flex items-center space-x-1"><span class="material-symbols-outlined text-xs" data-icon="fingerprint">fingerprint</span><span class="">DigiLocker / UIDAI e-KYC VERIFIED</span></span><span class="font-label-code-sm text-label-code-sm text-tertiary bg-tertiary/10 border border-tertiary/30 px-2 py-0.5">1930 COMPLAINT REF LINKED</span></div></div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Field 1: Citizen Full Name -->
+<div class="space-y-1">
+<label class="block font-label-tactical text-label-tactical uppercase text-on-surface-variant font-semibold">
+                  Citizen Full Name <span class="text-primary">*</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-outline absolute left-2.5 text-base pointer-events-none" data-icon="person">person</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant pl-9 pr-3 py-2 font-label-code-md text-label-code-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-outline" placeholder="Enter full legal name" type="text" value="Aditya Vikram Singhania">
+</div>
+<div class="font-label-code-sm text-[10px] text-outline flex items-center space-x-1">
+<span class="material-symbols-outlined text-[10px] text-tertiary" data-icon="check_circle">check_circle</span>
+<span class="">Aadhaar/PAN token bound to session</span>
+</div>
+</div>
+<!-- Field 2: Contact Phone Number -->
+<div class="space-y-1">
+<div class="flex justify-between items-center">
+<label class="block font-label-tactical text-label-tactical uppercase text-on-surface-variant font-semibold">
+                    Contact Phone Number <span class="text-primary">*</span>
+</label>
+<span class="font-label-code-sm text-[9px] text-tertiary uppercase flex items-center space-x-1">
+<span class="w-1.5 h-1.5 bg-tertiary animate-pulse"></span>
+<span class="">CARRIER PING OK</span>
+</span>
+</div>
+<div class="flex">
+<div class="bg-surface-container px-2.5 py-2 border border-r-0 border-outline-variant flex items-center space-x-1 shrink-0">
+<span class="font-label-code-md text-label-code-md text-primary font-bold">+91</span>
+<span class="material-symbols-outlined text-xs text-outline" data-icon="arrow_drop_down">arrow_drop_down</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant px-3 py-2 font-label-code-md text-label-code-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all" placeholder="Enter active mobile number" type="text" value="98201 44821">
+</div>
+<div class="font-label-code-sm text-[10px] text-outline">Jio Telecom MH-Circle // Cell ID: 404-869-21</div>
+</div>
+<!-- Field 3: Alternate Email / Identity -->
+<div class="space-y-1">
+<label class="block font-label-tactical text-label-tactical uppercase text-on-surface-variant font-semibold">
+                  Alternate Email / Identity <span class="text-primary">*</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-outline absolute left-2.5 text-base pointer-events-none" data-icon="mail">mail</span>
+<input class="w-full bg-surface-container-lowest border border-outline-variant pl-9 pr-3 py-2 font-label-code-md text-label-code-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-outline" placeholder="Enter corporate or secondary email" type="email" value="aditya.v@matrixcorp.in">
+</div>
+<div class="font-label-code-sm text-[10px] text-outline">DKIM &amp; SPF records verified: MATRIXCORP.IN</div>
+</div>
+</div><div class="grid grid-cols-1 md:grid-cols-3 gap-space-md pt-2 border-t border-outline-variant/40"><div class="space-y-1"><label class="block font-label-tactical text-label-tactical uppercase text-on-surface-variant font-semibold">Statutory Grievance Category (BNS / IT Act) <span class="text-primary">*</span></label><div class="relative flex items-center"><span class="material-symbols-outlined text-outline absolute left-2.5 text-base pointer-events-none" data-icon="category">category</span><select class="w-full bg-surface-container-lowest border border-outline-variant pl-9 pr-3 py-2 font-label-code-md text-label-code-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all cursor-pointer"><option selected="">Cyber Financial Fraud (Sec 66D IT Act / Sec 318 BNS)</option><option>Identity Theft &amp; Phishing (Sec 66C IT Act)</option><option>Malware / Ransomware / Infrastructure Attack (Sec 66F)</option><option>Online Cyber Harassment / Doxxing (Sec 78/79 BNS)</option></select></div><div class="font-label-code-sm text-[10px] text-outline">Categorized per I4C Standardized Crime Taxonomy</div></div><div class="space-y-1"><label class="block font-label-tactical text-label-tactical uppercase text-on-surface-variant font-semibold">State / UT Jurisdiction Police Department <span class="text-primary">*</span></label><div class="relative flex items-center"><span class="material-symbols-outlined text-outline absolute left-2.5 text-base pointer-events-none" data-icon="local_police">local_police</span><select class="w-full bg-surface-container-lowest border border-outline-variant pl-9 pr-3 py-2 font-label-code-md text-label-code-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all cursor-pointer"><option selected="">Maharashtra // Cyber Police Station (Bandra Kurla Complex)</option><option>Delhi Police // Cyber Crime Unit (IFSO)</option><option>Karnataka Police // CID Cyber Division Bengaluru</option><option>Telangana // Cyber Security Bureau Hyderabad</option></select></div><div class="font-label-code-sm text-[10px] text-tertiary">First-Responder Station Auto-Assigned</div></div><div class="space-y-1"><label class="block font-label-tactical text-label-tactical uppercase text-on-surface-variant font-semibold">National Cyber Helpline 1930 Ticket ID</label><div class="relative flex items-center"><span class="material-symbols-outlined text-outline absolute left-2.5 text-base pointer-events-none" data-icon="confirmation_number">confirmation_number</span><input class="w-full bg-surface-container-lowest border border-outline-variant pl-9 pr-3 py-2 font-label-code-md text-label-code-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-outline" placeholder="Optional: Enter 1930 Acknowledgement No." type="text" value="NCRP-2025-02-98442"></div><div class="font-label-code-sm text-[10px] text-outline">Linked to National Citizen Financial Cyber Fraud Mgmt System</div></div></div>
+</div>
+<!-- Section 2: Incident Narrative & Evidence -->
+<div class="space-y-space-md">
+<div class="flex flex-wrap items-center justify-between border-b border-outline-variant/60 pb-2 gap-2">
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-primary text-sm" data-icon="terminal">terminal</span>
+<span class="font-label-tactical text-label-tactical uppercase tracking-wider text-on-surface font-bold">SECTION 2 // RAW INCIDENT NARRATIVE &amp; FORENSIC PAYLOAD</span>
+</div>
+<div class="flex items-center space-x-2">
+<span class="font-label-code-sm text-label-code-sm text-outline">FORMAT:</span>
+<span class="bg-surface-container-highest px-2 py-0.5 text-on-surface font-label-code-sm text-[10px]">UNSTRUCTURED PLAINTEXT / PCAP / EML</span>
+</div>
+</div>
+<!-- Large Text Area for Raw Complaint -->
+<div class="space-y-1.5">
+<div class="flex justify-between items-center">
+<label class="block font-label-tactical text-label-tactical uppercase text-on-surface font-bold flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-sm text-primary" data-icon="edit_note">edit_note</span>
+<span class="">Raw Complaint Text</span>
+</label>
+<span class="font-label-code-sm text-label-code-sm text-outline">CHARS: 784 // ESTIMATED TOKENS: 196</span>
+</div>
+<div class="relative">
+<textarea class="w-full bg-surface-container-lowest border border-outline-variant p-3 font-label-code-md text-label-code-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all custom-scrollbar leading-relaxed" rows="7">Incident Report: On 27-Feb-2025 at approximately 14:22 IST, I received an SMS purportedly from HDFC Bank warning of imminent account suspension due to pending KYC verification. The message contained a shortened redirect link (hxxps://hdfc-kyc-update[.]live/apk).
+
+Upon clicking, an APK named 'HDFC_SecurityPatch_v2.apk' was downloaded to my device (OnePlus 11, Android 14). Within 3 minutes of launching the app, SMS forwarding permissions were silently requested and granted.
+
+Subsequently, at 14:38 IST, two unauthorized debit transactions were executed without manual OTP input:
+- TXN ID: 902848194827 amounting to INR 2,50,000 to VPA: refund-support@hdfcbank.axis
+- TXN ID: 902848194899 amounting to INR 2,00,000 to VPA: refund-support@hdfcbank.axis
+Total financial damage: INR 4,50,000. 
+
+Sender ID for initial phishing SMS: VM-HDFCBK. The application was uninstalled immediately after debits were noted. IP address visible in session log from attacker C2: 185.220.101.44:8080.</textarea>
+</div>
+<!-- Accompanying Helper Box -->
+<div class="p-2.5 bg-surface-container border border-outline-variant/60 flex items-start space-x-2.5">
+<span class="material-symbols-outlined text-primary text-base shrink-0 mt-0.5" data-icon="psychology">psychology</span>
+<p class="font-label-code-sm text-label-code-sm text-on-surface-variant leading-normal">
+                  Markdown, raw logs, email headers, SMS payloads, or SMS dump accepted. AI pipeline automatically parses financial VPAs, TXN IDs, IP endpoints, and Crypto hashes.
+                </p>
+</div>
+</div>
+<!-- Drag & Drop Evidence Upload Box -->
+<div class="space-y-1.5 pt-1">
+<label class="block font-label-tactical text-label-tactical uppercase text-on-surface font-semibold">
+                Forensic Artifact Ingestion &amp; Evidence Lock
+              </label>
+<div class="border-2 border-dashed border-outline-variant hover:border-primary bg-surface-container-lowest/70 p-6 flex flex-col items-center justify-center text-center transition-all cursor-pointer group">
+<div class="w-12 h-12 bg-surface-container border border-outline-variant flex items-center justify-center mb-3 group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-primary text-2xl group-hover:scale-110 transition-transform" data-icon="cloud_upload">cloud_upload</span>
+</div>
+<div class="font-label-code-md text-label-code-md text-on-surface font-semibold mb-1">
+                  Attach Logs, APK hashes, Screenshots, or PCAP dumps (.txt, .eml, .pcap, .png)
+                </div>
+<div class="font-label-code-sm text-label-code-sm text-outline">
+                  Drag files here or click to browse local secure enclave (Maximum file payload: 100MB per incident)
+                </div>
+<!-- Attached File Pills Preview -->
+<div class="mt-4 flex flex-wrap gap-2 justify-center">
+<div class="flex items-center space-x-2 bg-surface-container px-2.5 py-1 border border-outline-variant text-primary font-label-code-sm text-label-code-sm">
+<span class="material-symbols-outlined text-xs" data-icon="draft">draft</span>
+<span class="">sms_dump_headers.txt (14 KB)</span>
+<span class="text-tertiary">SHA256: 4f8a...c912</span>
+<button class="hover:text-error ml-1"><span class="material-symbols-outlined text-xs" data-icon="close">close</span></button>
+</div>
+<div class="flex items-center space-x-2 bg-surface-container px-2.5 py-1 border border-outline-variant text-on-surface font-label-code-sm text-label-code-sm">
+<span class="material-symbols-outlined text-xs text-primary" data-icon="image">image</span>
+<span class="">bank_debit_screenshot.png (2.4 MB)</span>
+<button class="hover:text-error ml-1"><span class="material-symbols-outlined text-xs" data-icon="close">close</span></button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 3: Entity Pre-Detection Telemetry Pill Bar -->
+<div class="bg-surface-container p-3 border border-outline-variant flex flex-wrap items-center justify-between gap-3">
+<div class="flex items-center space-x-2">
+<span class="w-2 h-2 bg-primary"></span>
+<span class="font-label-tactical text-label-tactical text-on-surface uppercase font-bold">CLIENT-SIDE IOC PRE-FLIGHT:</span>
+<span class="font-label-code-sm text-[10px] text-tertiary bg-tertiary/10 border border-tertiary/30 px-1.5 py-0.5">3 ENTITIES DETECTED IN TEXT</span>
+</div>
+<div class="flex flex-wrap items-center gap-2 font-label-code-sm text-label-code-sm">
+<span class="bg-surface-container-lowest border border-error/40 text-error px-2 py-0.5">VPA: refund-support@hdfcbank.axis</span>
+<span class="bg-surface-container-lowest border border-primary/40 text-primary px-2 py-0.5">IP: 185.220.101.44</span>
+<span class="bg-surface-container-lowest border border-outline px-2 py-0.5 text-on-surface-variant">AMT: INR 4,50,000</span>
+</div>
+</div>
+<!-- Primary Action & Form Controls -->
+<div class="pt-space-md border-t border-outline-variant flex flex-col sm:flex-row items-center justify-between gap-4">
+<!-- Secondary Buttons -->
+<div class="flex items-center space-x-3 w-full sm:w-auto">
+<button class="w-full sm:w-auto px-4 py-2.5 bg-transparent border border-outline-variant text-on-surface hover:border-primary hover:bg-primary/5 font-label-tactical text-label-tactical uppercase tracking-wider transition-all flex items-center justify-center space-x-2" type="button">
+<span class="material-symbols-outlined text-base text-outline" data-icon="save">save</span>
+<span class="">Save Draft to Local Terminal</span>
+</button>
+<button class="w-full sm:w-auto px-4 py-2.5 bg-transparent border border-outline-variant/60 text-outline hover:text-error hover:border-error/60 font-label-tactical text-label-tactical uppercase tracking-wider transition-all flex items-center justify-center space-x-1.5" type="button">
+<span class="material-symbols-outlined text-base" data-icon="delete_sweep">delete_sweep</span>
+<span class="">Clear Form</span>
+</button>
+</div>
+<!-- Strike Action: Submit to Pipeline -->
+<button class="w-full sm:w-auto px-6 py-3 bg-primary text-surface-container-lowest hover:bg-primary-fixed hover:shadow-[0_0_16px_rgba(76,215,246,0.6)] font-label-tactical text-label-tactical uppercase font-bold tracking-widest transition-all duration-150 flex items-center justify-center space-x-3 group shrink-0" type="button"><span class="material-symbols-outlined text-lg text-surface-container-lowest group-hover:scale-125 transition-transform" data-icon="shield">shield</span><span class="">SUBMIT TO I4C TRIAGE &amp; DISPATCH // BNS STATUTORY INGESTION</span><span class="material-symbols-outlined text-base" data-icon="arrow_forward">arrow_forward</span></button>
+</div>
+</form>
+<!-- Pipeline Preview Drawer / Telemetry Footnote -->
+<div class="border-t border-outline-variant bg-surface-container-lowest px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-outline font-label-code-sm text-label-code-sm"><div class="flex items-center space-x-2"><span class="material-symbols-outlined text-sm text-primary animate-spin" data-icon="sync">sync</span><span class="">I4C Triage &amp; NLP Classification: <strong class="text-on-surface">Sec 66D IT Act // CyberLLM-v2</strong></span></div><div class="flex items-center space-x-4"><span class="flex items-center space-x-1"><span class="w-1.5 h-1.5 bg-tertiary"></span><span class="">GATEWAY: I4C-NIC-DELHI</span></span><span class="flex items-center space-x-1"><span class="material-symbols-outlined text-xs text-primary" data-icon="verified">verified</span><span class="">DIGITAL AUDIT SHA256: 7e29...91fa</span></span><span class="text-primary font-bold">READY FOR POLICE INGESTION</span></div></div>
+</div>
+<!-- Quick Tips / System Protocol Guidance Bento Card -->
+<div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-space-md mb-8">
+<div class="bg-surface-container-low border border-outline-variant p-3.5 space-y-1.5">
+<div class="flex items-center space-x-2 text-primary">
+<span class="material-symbols-outlined text-base" data-icon="security_update_good">security_update_good</span>
+<span class="font-label-tactical text-label-tactical uppercase font-bold">Automatic Freeze Trigger</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            If transaction timestamp is &lt; 2 hours old, submission automatically dispatches an instant API hold request to recipient NPCI gateway.
+          </p>
+</div>
+<div class="bg-surface-container-low border border-outline-variant p-3.5 space-y-1.5">
+<div class="flex items-center space-x-2 text-secondary">
+<span class="material-symbols-outlined text-base" data-icon="schema">schema</span>
+<span class="font-label-tactical text-label-tactical uppercase font-bold">Graph Expansion Ready</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            Parsed VPAs and IP addresses will immediately project into the CGIS Fraud Network graph to detect mule clusters and co-conspirators.
+          </p>
+</div>
+<div class="bg-surface-container-low border border-outline-variant p-3.5 space-y-1.5">
+<div class="flex items-center space-x-2 text-tertiary">
+<span class="material-symbols-outlined text-base" data-icon="verified">verified</span>
+<span class="font-label-tactical text-label-tactical uppercase font-bold">FIR Generation Engine</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            A standardized Section 66D IT Act grievance brief is compiled with SHA-256 cryptographic chaining for legal magistrate presentation.
+          </p>
+</div>
+</div>
+</main>
+</div>
+
+
+</body></html>

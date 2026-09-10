@@ -13,7 +13,7 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  // Day 87: Filters
+  // Filters
   const [searchQuery, setSearchQuery] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
   const [filterCrime, setFilterCrime] = useState("All");
@@ -48,24 +48,22 @@ export default function Dashboard() {
       {/* Page title */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Dashboard Overview</h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <h1 className="text-xl font-bold text-text-high">Dashboard Overview</h1>
+          <p className="text-sm text-text-muted mt-0.5">
             Real-time complaint intelligence — AI-powered analysis
           </p>
         </div>
         {error && (
-          <div className="flex items-center gap-2 text-sm text-gov-alert bg-red-50 border border-red-200 px-3 py-2 rounded">
+          <div className="flex items-center gap-2 text-sm text-threat-critical bg-threat-critical/10 border border-threat-critical/30 px-3 py-2 rounded font-mono">
             <AlertTriangle size={15} />
             Backend offline — showing cached data
           </div>
         )}
       </div>
 
-
-
-      {/* ── Day 81: Bar Chart + Crime Distribution row ── */}
+      {/* Bar Chart + Severity Breakdown row */}
       <div className="grid grid-cols-3 gap-4">
-        <Card title="Complaints by Crime Type (Bar Chart)" className="col-span-2">
+        <Card title="Complaints by Crime Type" className="col-span-2">
           <CrimeBarChart data={stats?.crime_distribution ?? []} />
         </Card>
         <Card title="Severity Breakdown">
@@ -74,44 +72,44 @@ export default function Dashboard() {
               const total = stats?.total_complaints || 1;
               const pct = Math.round((item.count / total) * 100);
               const barColor =
-                item.severity === "Critical" ? "bg-gov-primary"
-                : item.severity === "High" ? "bg-gov-alert"
-                : item.severity === "Medium" ? "bg-amber-400"
-                : "bg-gov-success";
+                item.severity === "Critical" ? "bg-threat-critical"
+                : item.severity === "High" ? "bg-threat-high"
+                : item.severity === "Medium" ? "bg-secondary"
+                : "bg-threat-resolved";
               return (
                 <div key={item.severity}>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="font-medium text-gray-700">{item.severity}</span>
-                    <span className="text-gray-500">{item.count}</span>
+                    <span className="font-medium text-text-high">{item.severity}</span>
+                    <span className="text-text-ghost font-mono tabular-nums">{item.count}</span>
                   </div>
-                  <div className="w-full bg-gray-100 rounded-full h-1.5">
+                  <div className="w-full bg-surface-2 rounded-full h-1.5">
                     <div className={`${barColor} h-1.5 rounded-full transition-all duration-500`} style={{ width: `${pct}%` }} />
                   </div>
                 </div>
               );
             })}
             {(stats?.severity_distribution ?? []).length === 0 && !loading && (
-              <p className="text-sm text-gray-400 text-center py-4">No data yet.</p>
+              <p className="text-sm text-text-ghost text-center py-4 font-mono">No data yet.</p>
             )}
             {loading && [...Array(4)].map((_, i) => (
-              <div key={i} className="h-6 bg-gray-100 rounded animate-pulse" />
+              <div key={i} className="h-6 bg-surface-2 rounded animate-pulse" />
             ))}
           </div>
         </Card>
       </div>
 
-      {/* ── Day 87: Search + Filter Bar ── */}
-      <div className="bg-white border border-gray-200 rounded p-3 flex items-center gap-4 shadow-sm">
-        <div className="flex items-center gap-2 text-gray-500 font-medium text-sm border-r border-gray-200 pr-4">
-          <Filter size={16} /> Filters
+      {/* Search + Filter Bar */}
+      <div className="bg-surface-1 border border-border-inactive rounded p-3 flex items-center gap-4">
+        <div className="flex items-center gap-2 text-text-muted font-medium text-sm border-r border-border-inactive pr-4">
+          <Filter size={16} /> <span className="label-tactical">Filters</span>
         </div>
-        
-        <div className="flex-1 flex items-center gap-2 bg-gray-50 border border-gray-200 rounded px-3 py-1.5 focus-within:border-gov-blue transition-colors">
-          <Search size={16} className="text-gray-400" />
+
+        <div className="flex-1 flex items-center gap-2 bg-void border border-border-inactive rounded px-3 py-1.5 focus-within:border-primary focus-within:shadow-glow-cyan transition-all">
+          <Search size={16} className="text-text-ghost" />
           <input
             type="text"
             placeholder="Semantic search (e.g. 'OTP stolen from bank account')"
-            className="bg-transparent border-none outline-none text-sm w-full text-gray-800 placeholder-gray-400"
+            className="bg-transparent border-none outline-none text-sm w-full text-text-high placeholder-text-ghost font-mono"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -122,8 +120,8 @@ export default function Dashboard() {
           />
         </div>
 
-        <select 
-          className="text-sm border border-gray-200 bg-white rounded px-3 py-1.5 outline-none focus:border-gov-blue"
+        <select
+          className="text-sm border border-border-inactive bg-surface-2 text-text-high rounded px-3 py-1.5 outline-none focus:border-primary"
           value={filterCrime}
           onChange={(e) => setFilterCrime(e.target.value)}
         >
@@ -136,8 +134,8 @@ export default function Dashboard() {
           <option value="UPI/OTP Scam">UPI/OTP Scam</option>
         </select>
 
-        <select 
-          className="text-sm border border-gray-200 bg-white rounded px-3 py-1.5 outline-none focus:border-gov-blue"
+        <select
+          className="text-sm border border-border-inactive bg-surface-2 text-text-high rounded px-3 py-1.5 outline-none focus:border-primary"
           value={filterSeverity}
           onChange={(e) => setFilterSeverity(e.target.value)}
         >
@@ -148,15 +146,15 @@ export default function Dashboard() {
           <option value="Low">Low</option>
         </select>
 
-        <button 
+        <button
           onClick={() => setAppliedSearch(searchQuery)}
-          className="bg-gov-primary hover:bg-red-800 text-white text-sm font-semibold px-4 py-1.5 rounded transition-colors"
+          className="bg-primary hover:shadow-glow-cyan text-void text-sm font-semibold px-4 py-1.5 rounded transition-all duration-150"
         >
           Search
         </button>
       </div>
 
-      {/* ── Day 82: Paginated Complaint Table ── */}
+      {/* Paginated Complaint Table */}
       <Card title={`All Complaints ${recent.length ? `(${recent.length})` : ''}`}>
         <ComplaintTable
           complaints={recent}
@@ -165,7 +163,7 @@ export default function Dashboard() {
         />
       </Card>
 
-      {/* ── Day 83: Insights Side Panel ── */}
+      {/* Insights Side Panel */}
       <InsightsPanel
         complaintId={selectedId}
         onClose={() => setSelectedId(null)}

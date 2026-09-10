@@ -9,32 +9,32 @@ export default function ComplaintForm() {
   const [successId, setSuccessId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  
+
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formRef.current) return;
-    
+
     setLoading(true);
     setError(null);
     setSuccessId(null);
-    
+
     try {
       const formData = new FormData(formRef.current);
-      
+
       const res = await fetch(`${BASE_URL}/api/complaint/submit`, {
         method: "POST",
         body: formData,
       });
-      
+
       const data = await res.json();
-      
+
       if (!res.ok) {
         throw new Error(data.detail || "Failed to submit complaint");
       }
-      
+
       setSuccessId(data.complaint_id);
       formRef.current.reset();
       setFileName(null);
@@ -53,28 +53,31 @@ export default function ComplaintForm() {
     }
   };
 
+  // Input class for consistency
+  const inputClass = "w-full bg-void border border-border-inactive rounded px-3 py-2.5 text-text-high placeholder-text-ghost outline-none focus:border-primary focus:shadow-glow-cyan transition-all text-sm";
+
   if (successId) {
     return (
       <div className="max-w-2xl mx-auto py-12 px-6">
-        <div className="bg-white border border-gray-200 rounded shadow-sm p-8 text-center">
-          <div className="mx-auto w-16 h-16 bg-green-100 text-gov-success rounded-full flex items-center justify-center mb-6">
+        <div className="bg-surface-1 border border-border-inactive rounded p-8 text-center">
+          <div className="mx-auto w-16 h-16 bg-threat-resolved/10 text-threat-resolved rounded-full flex items-center justify-center mb-6 border border-threat-resolved/30">
             <CheckCircle size={32} />
           </div>
-          <h2 className="text-2xl font-bold text-gray-900 mb-2">Complaint Submitted Successfully</h2>
-          <p className="text-gray-600 mb-6">
+          <h2 className="text-2xl font-bold text-text-high mb-2">Complaint Submitted Successfully</h2>
+          <p className="text-text-muted mb-6">
             Your grievance has been securely recorded and is currently being processed by our AI systems.
           </p>
-          <div className="bg-gray-50 border border-gray-200 rounded p-4 mb-8">
-            <p className="text-sm text-gray-500 mb-1">Your Tracking ID</p>
-            <p className="text-xl font-mono font-bold text-gov-blue">{successId}</p>
+          <div className="bg-void border border-border-inactive rounded p-4 mb-8">
+            <p className="text-sm text-text-ghost mb-1 label-tactical">Your Tracking ID</p>
+            <p className="text-xl font-mono font-bold text-primary">{successId}</p>
           </div>
           <div className="flex justify-center gap-4">
-            <Link to="/" className="px-6 py-2 border border-gray-300 rounded text-gray-700 font-semibold hover:bg-gray-50 transition-colors">
+            <Link to="/" className="px-6 py-2 border border-border-structural rounded text-text-muted font-semibold hover:bg-surface-2 hover:text-text-high transition-colors">
               Return Home
             </Link>
-            <button 
-              onClick={() => setSuccessId(null)} 
-              className="px-6 py-2 bg-gov-primary hover:bg-red-800 text-white rounded font-semibold transition-colors"
+            <button
+              onClick={() => setSuccessId(null)}
+              className="px-6 py-2 bg-primary hover:shadow-glow-cyan text-void rounded font-semibold transition-all"
             >
               File Another Complaint
             </button>
@@ -86,108 +89,108 @@ export default function ComplaintForm() {
 
   return (
     <div className="max-w-3xl mx-auto py-8 px-6">
-      <Link to="/" className="inline-flex items-center gap-2 text-gov-blue hover:text-blue-800 font-medium mb-6">
+      <Link to="/" className="inline-flex items-center gap-2 text-primary hover:text-primary-light font-medium mb-6 transition-colors">
         <ArrowLeft size={16} /> Back to Home
       </Link>
-      
-      <div className="bg-white border border-gray-200 rounded shadow-sm overflow-hidden">
-        <div className="bg-gov-bg border-b border-gray-200 px-8 py-6">
+
+      <div className="bg-surface-1 border border-border-inactive rounded overflow-hidden">
+        <div className="border-b border-border-inactive px-8 py-6">
           <div className="flex items-center gap-3 mb-2">
-            <Shield className="text-gov-primary" size={24} />
-            <h1 className="text-2xl font-bold text-gray-900">File a Cyber Grievance</h1>
+            <Shield className="text-threat-critical" size={24} />
+            <h1 className="text-2xl font-bold text-primary-light">File a Cyber Grievance</h1>
           </div>
-          <p className="text-gray-600 text-sm">
+          <p className="text-text-muted text-sm">
             Provide as much detail as possible. If you have screenshots of fraudulent messages, UPI transfers, or fake emails, please upload them. Our OCR system will automatically extract text from the images.
           </p>
         </div>
-        
+
         <form ref={formRef} onSubmit={handleSubmit} className="p-8 space-y-6">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-gov-alert px-4 py-3 rounded flex items-start gap-2">
+            <div className="bg-threat-critical/10 border border-threat-critical/30 text-threat-critical px-4 py-3 rounded flex items-start gap-2">
               <AlertTriangle size={18} className="mt-0.5 shrink-0" />
               <p className="text-sm">{error}</p>
             </div>
           )}
-          
+
           <div className="grid md:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-semibold text-gray-800 mb-1.5">Full Name *</label>
-              <input 
-                name="citizen_name" 
-                required 
+              <label className="block text-sm font-semibold text-text-high mb-1.5">Full Name *</label>
+              <input
+                name="citizen_name"
+                required
                 placeholder="Enter your full name"
-                className="w-full border border-gray-300 rounded px-3 py-2 outline-none focus:border-gov-blue focus:ring-1 focus:ring-gov-blue"
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-800 mb-1.5">Phone Number *</label>
-              <input 
-                name="phone" 
-                required 
+              <label className="block text-sm font-semibold text-text-high mb-1.5">Phone Number *</label>
+              <input
+                name="phone"
+                required
                 placeholder="+91-XXXXXXXXXX"
-                className="w-full border border-gray-300 rounded px-3 py-2 outline-none focus:border-gov-blue focus:ring-1 focus:ring-gov-blue"
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-800 mb-1.5">City / Location *</label>
-              <input 
-                name="location" 
-                required 
+              <label className="block text-sm font-semibold text-text-high mb-1.5">City / Location *</label>
+              <input
+                name="location"
+                required
                 placeholder="e.g. Mumbai, Maharashtra"
-                className="w-full border border-gray-300 rounded px-3 py-2 outline-none focus:border-gov-blue focus:ring-1 focus:ring-gov-blue"
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="block text-sm font-semibold text-gray-800 mb-1.5">Date of Incident *</label>
-              <input 
-                name="date_of_incident" 
+              <label className="block text-sm font-semibold text-text-high mb-1.5">Date of Incident *</label>
+              <input
+                name="date_of_incident"
                 type="date"
-                required 
-                className="w-full border border-gray-300 rounded px-3 py-2 outline-none focus:border-gov-blue focus:ring-1 focus:ring-gov-blue"
+                required
+                className={inputClass}
               />
             </div>
           </div>
-          
+
           <div>
-            <label className="block text-sm font-semibold text-gray-800 mb-1.5">Complaint Description</label>
-            <textarea 
-              name="complaint_text" 
+            <label className="block text-sm font-semibold text-text-high mb-1.5">Complaint Description</label>
+            <textarea
+              name="complaint_text"
               placeholder="Describe the incident in detail..."
-              className="w-full border border-gray-300 rounded px-3 py-2 outline-none focus:border-gov-blue focus:ring-1 focus:ring-gov-blue min-h-[120px]"
+              className={`${inputClass} min-h-[120px] resize-y`}
             />
           </div>
-          
+
           <div>
-            <label className="block text-sm font-semibold text-gray-800 mb-1.5">Evidence (Screenshot / Image)</label>
-            <div 
-              className="border-2 border-dashed border-gray-300 rounded bg-gray-50 p-6 flex flex-col items-center justify-center cursor-pointer hover:bg-gray-100 transition-colors"
+            <label className="block text-sm font-semibold text-text-high mb-1.5">Evidence (Screenshot / Image)</label>
+            <div
+              className="border-2 border-dashed border-border-structural rounded bg-void p-6 flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
               onClick={() => fileInputRef.current?.click()}
             >
-              <Upload size={24} className="text-gray-400 mb-2" />
-              <p className="text-sm text-gray-600 font-medium">
+              <Upload size={24} className="text-text-ghost mb-2" />
+              <p className="text-sm text-text-muted font-medium">
                 {fileName ? fileName : "Click to upload an image"}
               </p>
-              <p className="text-xs text-gray-400 mt-1">Supports JPG, PNG, WEBP</p>
-              <input 
-                type="file" 
-                name="complaint_image" 
-                ref={fileInputRef} 
-                className="hidden" 
+              <p className="text-xs text-text-ghost mt-1">Supports JPG, PNG, WEBP</p>
+              <input
+                type="file"
+                name="complaint_image"
+                ref={fileInputRef}
+                className="hidden"
                 accept=".jpg,.jpeg,.png,.webp"
                 onChange={handleFileChange}
               />
             </div>
           </div>
-          
-          <div className="pt-4 border-t border-gray-200 flex justify-end">
-            <button 
-              type="submit" 
+
+          <div className="pt-4 border-t border-border-inactive flex justify-end">
+            <button
+              type="submit"
               disabled={loading}
-              className="bg-gov-primary hover:bg-red-800 text-white font-semibold px-8 py-2.5 rounded transition-colors flex items-center gap-2 disabled:opacity-50"
+              className="bg-primary hover:shadow-glow-cyan text-void font-semibold px-8 py-2.5 rounded transition-all flex items-center gap-2 disabled:opacity-50"
             >
               {loading ? (
                 <>
-                  <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+                  <span className="animate-spin h-4 w-4 border-2 border-void border-t-transparent rounded-full" />
                   Submitting...
                 </>
               ) : (

@@ -17,11 +17,11 @@ import { api, OfficerReport as OfficerReportData, OfficerReportEntry, WeeklyBrea
 const WEEK_OPTIONS = [2, 4, 8, 12];
 
 const SEVERITY_COLORS: Record<string, string> = {
-  Critical: "bg-red-100 text-red-700 border-red-300",
-  High: "bg-orange-100 text-orange-700 border-orange-300",
-  Medium: "bg-yellow-100 text-yellow-700 border-yellow-300",
-  Low: "bg-green-100 text-green-700 border-green-300",
-  Unknown: "bg-gray-100 text-gray-600 border-gray-300",
+  Critical: "bg-threat-critical/10 text-threat-critical border-threat-critical/30",
+  High: "bg-threat-high/10 text-threat-high border-threat-high/30",
+  Medium: "bg-threat-medium/10 text-threat-medium border-threat-medium/30",
+  Low: "bg-threat-resolved/10 text-threat-resolved border-threat-resolved/30",
+  Unknown: "bg-surface-2 text-text-ghost border-border-inactive",
 };
 
 function StatPill({
@@ -34,9 +34,9 @@ function StatPill({
   color: string;
 }) {
   return (
-    <div className={`flex flex-col items-center px-4 py-2 rounded-lg border ${color}`}>
+    <div className={`flex flex-col items-center px-4 py-2 rounded border font-mono ${color}`}>
       <span className="text-xl font-bold leading-none">{value}</span>
-      <span className="text-[11px] font-semibold mt-0.5 opacity-80">{label}</span>
+      <span className="text-[10px] font-semibold mt-1 opacity-80 uppercase tracking-widest">{label}</span>
     </div>
   );
 }
@@ -49,50 +49,50 @@ function WeekRow({ week }: { week: WeeklyBreakdown }) {
   const pendingPct = total ? Math.round((week.pending / total) * 100) : 0;
 
   return (
-    <div className="border border-gray-200 rounded-lg overflow-hidden">
+    <div className="border border-border-inactive rounded bg-surface-1 overflow-hidden">
       {/* Week header */}
-      <div className="flex items-center gap-3 px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors">
-        <Calendar size={14} className="text-gov-blue flex-shrink-0" />
-        <span className="text-sm font-semibold text-gray-700 w-36 flex-shrink-0">
+      <div className="flex items-center gap-3 px-4 py-3 bg-surface-2 hover:bg-void transition-colors cursor-default">
+        <Calendar size={14} className="text-primary flex-shrink-0" />
+        <span className="text-xs font-mono font-semibold text-text-high w-36 flex-shrink-0">
           {week.week_label}
         </span>
 
         {/* Progress bar */}
-        <div className="flex-1 h-2 rounded-full bg-gray-200 overflow-hidden flex">
+        <div className="flex-1 h-2 rounded-full bg-void border border-border-inactive overflow-hidden flex">
           {solvedPct > 0 && (
             <div
-              className="h-full bg-green-500 transition-all"
+              className="h-full bg-threat-resolved transition-all"
               style={{ width: `${solvedPct}%` }}
               title={`Solved: ${week.solved}`}
             />
           )}
           {processedPct > 0 && (
             <div
-              className="h-full bg-blue-500 transition-all"
+              className="h-full bg-primary transition-all shadow-glow-cyan"
               style={{ width: `${processedPct}%` }}
               title={`Processed: ${week.processed}`}
             />
           )}
           {pendingPct > 0 && (
             <div
-              className="h-full bg-amber-400 transition-all"
+              className="h-full bg-threat-medium transition-all"
               style={{ width: `${pendingPct}%` }}
               title={`Pending: ${week.pending}`}
             />
           )}
         </div>
 
-        <div className="flex gap-3 items-center text-xs font-medium flex-shrink-0">
-          <span className="text-green-700">✓ {week.solved}</span>
-          <span className="text-blue-700">⚙ {week.processed}</span>
-          <span className="text-amber-600">⏳ {week.pending}</span>
-          <span className="text-gray-400">/ {total}</span>
+        <div className="flex gap-3 items-center text-xs font-mono font-medium flex-shrink-0">
+          <span className="text-threat-resolved">✓ {week.solved}</span>
+          <span className="text-primary">⚙ {week.processed}</span>
+          <span className="text-threat-medium">⏳ {week.pending}</span>
+          <span className="text-text-ghost">/ {total}</span>
         </div>
 
         {week.pending > 0 && (
           <button
             onClick={() => setExpanded((e) => !e)}
-            className="ml-2 flex items-center gap-1 text-xs text-amber-600 hover:text-amber-800 transition-colors flex-shrink-0"
+            className="ml-2 flex items-center gap-1 text-[10px] uppercase tracking-wider font-semibold text-threat-medium hover:text-threat-high transition-colors flex-shrink-0"
           >
             {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             <span>{expanded ? "Hide" : "View"} reasons</span>
@@ -102,17 +102,17 @@ function WeekRow({ week }: { week: WeeklyBreakdown }) {
 
       {/* Pending reasons drill-down */}
       {expanded && week.pending_items.length > 0 && (
-        <div className="border-t border-amber-100 bg-amber-50 divide-y divide-amber-100">
+        <div className="border-t border-border-inactive bg-void divide-y divide-border-inactive">
           {week.pending_items.map((item, idx) => (
             <div key={idx} className="px-5 py-3">
               <div className="flex items-start gap-3">
-                <FileWarning size={14} className="text-amber-500 mt-0.5 flex-shrink-0" />
+                <FileWarning size={14} className="text-threat-medium mt-0.5 flex-shrink-0" />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <span className="text-xs font-semibold text-gray-800">
+                  <div className="flex items-center gap-2 flex-wrap mb-1.5">
+                    <span className="text-xs font-semibold text-text-high">
                       {item.citizen_name}
                     </span>
-                    <span className="text-[10px] font-mono text-gray-400">
+                    <span className="text-[10px] font-mono text-text-ghost">
                       #{item.complaint_id.slice(0, 8)}
                     </span>
                     <span
@@ -121,11 +121,11 @@ function WeekRow({ week }: { week: WeeklyBreakdown }) {
                     >
                       {item.severity}
                     </span>
-                    <span className="text-[10px] text-gray-500 bg-gray-100 px-2 py-0.5 rounded border border-gray-200">
+                    <span className="text-[10px] font-mono text-text-muted bg-surface-2 px-2 py-0.5 rounded border border-border-inactive">
                       {item.crime_type}
                     </span>
                   </div>
-                  <p className="text-xs text-amber-800 leading-relaxed">{item.reason}</p>
+                  <p className="text-xs text-text-muted font-mono leading-relaxed">{item.reason}</p>
                 </div>
               </div>
             </div>
@@ -145,69 +145,69 @@ function OfficerCard({ officer }: { officer: OfficerReportEntry }) {
 
   const rateColor =
     resolutionRate >= 70
-      ? "text-green-600"
+      ? "text-threat-resolved"
       : resolutionRate >= 40
-        ? "text-amber-600"
-        : "text-red-600";
+        ? "text-threat-medium"
+        : "text-threat-critical";
 
   return (
-    <div className="bg-white border border-gray-200 shadow-sm rounded-xl overflow-hidden">
+    <div className="bg-surface-1 border border-border-inactive shadow-sm rounded-lg overflow-hidden group">
       {/* Officer header */}
-      <div className="bg-gradient-to-r from-gray-900 to-gray-800 px-5 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-full bg-gov-primary flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+      <div className="bg-void px-5 py-4 flex items-center justify-between border-b border-border-inactive group-hover:border-primary/30 transition-colors">
+        <div className="flex items-center gap-4">
+          <div className="w-10 h-10 rounded border border-primary/50 bg-primary/10 flex items-center justify-center text-primary font-bold text-lg font-mono flex-shrink-0 shadow-[0_0_10px_rgba(14,235,227,0.1)]">
             {officer.officer_name.split(" ").slice(-1)[0]?.[0] || "O"}
           </div>
           <div>
-            <h3 className="text-sm font-bold text-white">{officer.officer_name}</h3>
-            <p className="text-[11px] text-gray-400 mt-0.5">
+            <h3 className="text-sm font-bold text-text-high tracking-wide">{officer.officer_name}</h3>
+            <p className="text-[10px] font-mono text-primary mt-0.5 uppercase tracking-widest">
               {officer.crime_specialization.join(", ") || "General Crimes"}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <p className={`text-lg font-bold ${rateColor}`}>{resolutionRate}%</p>
-            <p className="text-[10px] text-gray-400">Resolution Rate</p>
+            <p className={`text-xl font-bold font-mono ${rateColor}`}>{resolutionRate}%</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-text-ghost">Resolution Rate</p>
           </div>
           <button
             onClick={() => setCollapsed((c) => !c)}
-            className="text-gray-400 hover:text-white transition-colors"
+            className="text-text-ghost hover:text-primary transition-colors p-1"
           >
-            {collapsed ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
+            {collapsed ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
           </button>
         </div>
       </div>
 
       {/* Summary pills */}
-      <div className="flex gap-3 px-5 py-3 bg-gray-50 border-b border-gray-100 flex-wrap">
+      <div className="flex gap-3 px-5 py-3 bg-surface-2 border-b border-border-inactive flex-wrap">
         <StatPill
           label="Solved"
           value={officer.total_solved}
-          color="border-green-200 bg-green-50 text-green-700"
+          color="border-threat-resolved/30 bg-threat-resolved/10 text-threat-resolved"
         />
         <StatPill
           label="Processed"
           value={officer.total_processed}
-          color="border-blue-200 bg-blue-50 text-blue-700"
+          color="border-primary/30 bg-primary/10 text-primary"
         />
         <StatPill
           label="Pending"
           value={officer.total_pending}
-          color="border-amber-200 bg-amber-50 text-amber-700"
+          color="border-threat-medium/30 bg-threat-medium/10 text-threat-medium"
         />
         <StatPill
           label="Total"
           value={officer.total_complaints}
-          color="border-gray-200 bg-white text-gray-700"
+          color="border-border-inactive bg-void text-text-muted"
         />
       </div>
 
       {/* Weekly breakdown */}
       {!collapsed && (
-        <div className="px-5 py-4 space-y-2">
-          <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-            <TrendingUp size={12} /> Weekly Breakdown
+        <div className="px-5 py-4 space-y-3">
+          <p className="label-tactical text-text-ghost mb-3 flex items-center gap-2">
+            <TrendingUp size={14} className="text-primary" /> Weekly Breakdown
           </p>
           {officer.weekly_breakdown.map((week) => (
             <WeekRow key={week.week_label} week={week} />
@@ -251,27 +251,27 @@ export default function OfficerReport() {
       {/* Page header */}
       <div className="flex items-start justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <ClipboardList size={20} className="text-gov-primary" />
+          <h1 className="text-xl font-bold text-text-high flex items-center gap-2">
+            <ClipboardList size={24} className="text-primary" />
             Officer Weekly Report
           </h1>
-          <p className="text-sm text-gray-500 mt-0.5">
+          <p className="text-sm font-mono text-text-muted mt-1">
             Week-wise complaint resolution status by assigned officer
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           {/* Week selector */}
-          <div className="flex items-center gap-1.5 bg-white border border-gray-200 rounded-lg px-3 py-2 shadow-sm">
-            <Calendar size={14} className="text-gray-400" />
-            <span className="text-xs text-gray-500 font-medium">View:</span>
+          <div className="flex items-center gap-2 bg-surface-1 border border-border-inactive rounded px-3 py-1.5 shadow-sm">
+            <Calendar size={14} className="text-text-ghost" />
+            <span className="label-tactical text-text-ghost">View:</span>
             {WEEK_OPTIONS.map((w) => (
               <button
                 key={w}
                 onClick={() => setWeeks(w)}
-                className={`text-xs font-semibold px-2.5 py-1 rounded transition-colors ${weeks === w
-                    ? "bg-gov-primary text-white"
-                    : "text-gray-600 hover:bg-gray-100"
+                className={`text-xs font-mono font-semibold px-2 py-1 rounded transition-colors ${weeks === w
+                    ? "bg-primary text-void shadow-glow-cyan"
+                    : "text-text-muted hover:bg-surface-2 hover:text-text-high"
                   }`}
               >
                 {w}W
@@ -282,7 +282,7 @@ export default function OfficerReport() {
           <button
             onClick={() => fetchReport(weeks)}
             disabled={loading}
-            className="flex items-center gap-2 text-sm bg-gov-primary hover:bg-red-800 text-white font-semibold px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 text-xs font-semibold bg-surface-1 border border-border-inactive hover:bg-surface-2 text-text-ghost hover:text-primary uppercase tracking-wider px-4 py-2 rounded transition-all disabled:opacity-50"
           >
             <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
             Refresh
@@ -291,92 +291,94 @@ export default function OfficerReport() {
       </div>
 
       {/* Summary cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
         {[
           {
             label: "Active Officers",
             value: totalOfficers,
             icon: UserCheck,
-            color: "text-gov-blue",
-            bg: "bg-blue-50",
-            border: "border-blue-200",
+            color: "text-primary",
+            bg: "bg-primary/5",
+            border: "border-primary/20",
           },
           {
             label: "Total Complaints",
             value: totalComplaints,
             icon: ClipboardList,
-            color: "text-gray-700",
-            bg: "bg-gray-50",
-            border: "border-gray-200",
+            color: "text-text-high",
+            bg: "bg-surface-1",
+            border: "border-border-inactive",
           },
           {
             label: "Resolved",
             value: totalSolved,
             icon: CheckCircle2,
-            color: "text-green-700",
-            bg: "bg-green-50",
-            border: "border-green-200",
+            color: "text-threat-resolved",
+            bg: "bg-threat-resolved/5",
+            border: "border-threat-resolved/20",
           },
           {
             label: "Pending",
             value: totalPending,
             icon: AlertTriangle,
-            color: "text-amber-700",
-            bg: "bg-amber-50",
-            border: "border-amber-200",
+            color: "text-threat-medium",
+            bg: "bg-threat-medium/5",
+            border: "border-threat-medium/20",
           },
         ].map(({ label, value, icon: Icon, color, bg, border }) => (
           <div
             key={label}
-            className={`flex items-center gap-3 ${bg} border ${border} rounded-xl px-4 py-3 shadow-sm`}
+            className={`flex items-center gap-4 ${bg} border ${border} rounded px-5 py-4 shadow-sm`}
           >
-            <Icon size={22} className={color} />
+            <div className={`p-2 rounded bg-void/50 border ${border}`}>
+               <Icon size={20} className={color} />
+            </div>
             <div>
-              <p className={`text-2xl font-bold ${color}`}>{value}</p>
-              <p className="text-xs text-gray-500 font-medium">{label}</p>
+              <p className={`text-2xl font-mono font-bold ${color}`}>{value}</p>
+              <p className="label-tactical text-text-muted">{label}</p>
             </div>
           </div>
         ))}
       </div>
 
       {/* Legend */}
-      <div className="flex items-center gap-5 text-xs text-gray-500 flex-wrap">
-        <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-green-500 inline-block" /> Solved / Resolved
+      <div className="flex items-center gap-5 text-[10px] font-mono font-semibold uppercase tracking-wider text-text-ghost flex-wrap bg-surface-1 border border-border-inactive px-4 py-2 rounded">
+        <span className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-threat-resolved shadow-[0_0_5px_rgba(22,163,74,0.5)]" /> Solved / Resolved
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-blue-500 inline-block" /> Processed / In Progress
+        <span className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_5px_rgba(14,235,227,0.5)]" /> Processed / In Progress
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-amber-400 inline-block" /> Pending (click to see reasons)
+        <span className="flex items-center gap-2">
+          <span className="w-2.5 h-2.5 rounded-full bg-threat-medium shadow-[0_0_5px_rgba(234,179,8,0.5)]" /> Pending
         </span>
       </div>
 
       {/* Content */}
       {loading && (
-        <div className="flex items-center justify-center py-16 text-gray-400">
-          <RefreshCw size={24} className="animate-spin mr-3" />
-          <span className="text-sm font-medium">Loading officer report…</span>
+        <div className="flex flex-col items-center justify-center py-24 text-text-ghost">
+          <RefreshCw size={32} className="animate-spin mb-4 text-primary" />
+          <span className="label-tactical">Decrypting officer report logs…</span>
         </div>
       )}
 
       {error && !loading && (
-        <div className="bg-red-50 border border-red-200 rounded-xl px-5 py-4 text-sm text-red-700 flex items-center gap-2">
-          <AlertTriangle size={16} />
+        <div className="bg-threat-critical/10 border border-threat-critical/30 rounded px-5 py-4 text-sm font-mono text-threat-critical flex items-center gap-3">
+          <AlertTriangle size={18} />
           {error}
         </div>
       )}
 
       {!loading && !error && data && data.officers.length === 0 && (
-        <div className="bg-gray-50 border border-gray-200 rounded-xl px-5 py-10 text-center text-gray-400">
-          <Clock size={32} className="mx-auto mb-3 opacity-40" />
-          <p className="text-sm font-medium">No complaints found for the selected period</p>
-          <p className="text-xs mt-1">Try increasing the week range using the selector above</p>
+        <div className="bg-surface-1 border border-border-inactive rounded px-5 py-16 text-center text-text-ghost">
+          <Clock size={48} className="mx-auto mb-4 opacity-20" />
+          <p className="text-sm font-semibold font-mono text-text-muted">No complaints found for the selected period</p>
+          <p className="text-xs mt-2 font-mono">Try increasing the week range using the selector above</p>
         </div>
       )}
 
       {!loading && !error && data && data.officers.length > 0 && (
-        <div className="space-y-5">
+        <div className="space-y-6">
           {data.officers.map((officer) => (
             <OfficerCard key={officer.officer_name} officer={officer} />
           ))}
@@ -384,12 +386,14 @@ export default function OfficerReport() {
       )}
 
       {data?.generated_at && (
-        <p className="text-[11px] text-gray-400 text-right">
+        <p className="text-[10px] font-mono uppercase tracking-widest text-text-ghost text-right">
           Report generated at{" "}
-          {new Date(data.generated_at).toLocaleString("en-IN", {
-            dateStyle: "medium",
-            timeStyle: "short",
-          })}
+          <span className="text-primary ml-1">
+            {new Date(data.generated_at).toLocaleString("en-IN", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+          </span>
         </p>
       )}
     </div>

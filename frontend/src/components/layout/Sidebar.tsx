@@ -39,10 +39,10 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="w-56 bg-gray-900 text-gray-100 flex flex-col min-h-screen flex-shrink-0">
+    <aside className="w-56 bg-surface-1 text-text-muted flex flex-col min-h-screen flex-shrink-0 border-r border-border-inactive">
       {/* Branding strip */}
-      <div className="bg-gov-primary px-4 py-3 border-b border-red-800">
-        <p className="text-xs font-semibold tracking-widest uppercase opacity-90">
+      <div className="px-4 py-3 border-b border-border-inactive">
+        <p className="label-tactical text-primary-light">
           Investigator Panel
         </p>
       </div>
@@ -55,17 +55,17 @@ export default function Sidebar() {
             to={to}
             end={to === "/"}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-5 py-3 text-sm font-medium transition-all duration-150 border-l-4 ${
+              `flex items-center gap-3 px-5 py-3 text-sm font-medium transition-all duration-150 border-l-2 ${
                 isActive
-                  ? "border-gov-primary bg-red-950 text-white"
-                  : "border-transparent text-gray-400 hover:text-white hover:bg-gray-800"
+                  ? "border-primary bg-primary/5 text-primary-light"
+                  : "border-transparent text-text-muted hover:text-text-high hover:bg-surface-2"
               }`
             }
           >
             <Icon size={16} />
             <span className="flex-1">{label}</span>
             {label === "Alerts" && anomalyCount > 0 && (
-              <span className="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
+              <span className="bg-threat-critical/20 text-threat-critical text-[10px] font-bold font-mono px-2 py-0.5 rounded border border-threat-critical/40">
                 {anomalyCount}
               </span>
             )}
@@ -74,17 +74,17 @@ export default function Sidebar() {
       </nav>
 
       {/* Footer */}
-      <div className="px-4 py-3 border-t border-gray-700 space-y-2">
+      <div className="px-4 py-3 border-t border-border-inactive space-y-2">
         <NavLink
           to="/"
-          className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer hover:text-blue-400 transition-colors"
+          className="flex items-center gap-2 text-xs text-text-ghost cursor-pointer hover:text-primary transition-colors"
         >
           <Home size={14} />
           <span>Public Portal</span>
         </NavLink>
         <button
           onClick={handleLogout}
-          className="w-full flex items-center gap-2 text-xs text-gray-500 cursor-pointer hover:text-red-400 transition-colors"
+          className="w-full flex items-center gap-2 text-xs text-text-ghost cursor-pointer hover:text-threat-critical transition-colors"
         >
           <LogOut size={14} />
           <span>Sign Out</span>

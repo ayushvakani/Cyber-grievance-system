@@ -1,23 +1,64 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  html {
+    @apply bg-void;
+    scrollbar-color: #334155 #0B0F17;
+  }
+
   body {
-    @apply bg-gov-bg text-gray-900 font-sans antialiased;
+    @apply bg-void text-text-high font-sans antialiased;
+  }
+
+  /* Scrollbar styling for dark theme */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0B0F17;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #475569;
   }
 }
 
 @layer components {
-  /* Government UI Design System Styles */
-  
+  /* Modal overlay with backdrop blur */
   .gov-modal-overlay {
-    @apply fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 backdrop-blur-sm;
+    @apply fixed inset-0 flex items-center justify-center z-50;
+    background: rgba(11, 15, 23, 0.65);
+    backdrop-filter: blur(12px);
   }
-  
+
   .gov-modal-content {
-    @apply bg-white rounded shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto border-t-[4px] border-gov-primary;
+    @apply bg-surface-1 rounded shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto;
+    border: 1px solid #334155;
+  }
+
+  /* Tactical label (uppercase mono) */
+  .label-tactical {
+    @apply font-mono text-[11px] font-semibold uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* Luminescence border for focused/active states */
+  .border-luminescence {
+    border-color: rgba(6, 182, 212, 0.35);
+    box-shadow: 0 0 12px rgba(6, 182, 212, 0.25);
+  }
+
+  /* Tabular figures for data columns */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }

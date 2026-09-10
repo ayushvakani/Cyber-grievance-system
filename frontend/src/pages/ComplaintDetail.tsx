@@ -37,9 +37,9 @@ interface ComplaintDetailData {
 function EntityRow({ label, value }: { label: string; value?: string | number | null }) {
   if (!value) return null;
   return (
-    <div className="flex flex-col gap-1 py-2 border-b border-gray-50 last:border-0">
-      <span className="text-xs text-gray-400 font-semibold uppercase">{label}</span>
-      <span className="text-sm text-gray-800 font-mono">{String(value)}</span>
+    <div className="flex flex-col gap-1 py-2 border-b border-border-inactive last:border-0">
+      <span className="label-tactical text-text-ghost">{label}</span>
+      <span className="text-sm text-text-high font-mono">{String(value)}</span>
     </div>
   );
 }
@@ -88,15 +88,15 @@ export default function ComplaintDetail() {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-4">
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 space-y-4">
           {[...Array(3)].map((_, i) => (
-            <div key={i} className="h-32 bg-gray-100 rounded animate-pulse" />
+            <div key={i} className="h-32 bg-surface-1 border border-border-inactive rounded animate-pulse" />
           ))}
         </div>
         <div className="space-y-4">
           {[...Array(2)].map((_, i) => (
-            <div key={i} className="h-48 bg-gray-100 rounded animate-pulse" />
+            <div key={i} className="h-48 bg-surface-1 border border-border-inactive rounded animate-pulse" />
           ))}
         </div>
       </div>
@@ -105,7 +105,7 @@ export default function ComplaintDetail() {
 
   if (error || !data) {
     return (
-      <div className="flex items-center gap-2 text-gov-alert bg-red-50 border border-red-200 px-4 py-4 rounded">
+      <div className="flex items-center gap-2 text-threat-critical bg-threat-critical/10 border border-threat-critical/30 px-4 py-4 rounded">
         <AlertTriangle size={18} />
         Complaint not found or backend offline.
       </div>
@@ -208,20 +208,20 @@ export default function ComplaintDetail() {
   return (
     <div className="w-full">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-gray-200">
+      <div className="flex items-center gap-3 mb-6 pb-4 border-b border-border-inactive">
         <button
           onClick={() => navigate(-1)}
-          className="p-1.5 hover:bg-gray-200 rounded transition-colors"
+          className="p-1.5 text-text-ghost hover:text-primary transition-colors rounded hover:bg-surface-2"
         >
           <ArrowLeft size={18} />
         </button>
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Complaint Record</h1>
-          <p className="text-xs font-mono text-gray-400 mt-0.5">{data.complaint_id}</p>
+          <h1 className="text-xl font-bold text-text-high tracking-tight">Complaint Record</h1>
+          <p className="text-xs font-mono text-text-muted mt-0.5">{data.complaint_id}</p>
         </div>
         <div className="ml-auto flex items-center gap-2">
-          {data.severity && <Badge label={data.severity} variant={severityVariant(data.severity)} />}
-          {data.status && <Badge label={data.status} variant={statusVariant(data.status)} />}
+          {data.severity && <Badge label={data.severity} variant={severityVariant(data.severity)} dot />}
+          {data.status && <Badge label={data.status} variant={statusVariant(data.status)} dot />}
         </div>
       </div>
 
@@ -236,14 +236,14 @@ export default function ComplaintDetail() {
               <EntityRow label="Location" value={data.location} />
               <EntityRow label="Date of Incident" value={data.date_of_incident} />
             </div>
-            <div className="mt-4 pt-4 border-t border-gray-50 flex items-center gap-2 text-xs text-gray-400">
+            <div className="mt-4 pt-4 border-t border-border-inactive flex items-center gap-2 text-xs text-text-ghost font-mono">
               <Calendar size={12} />
               Submitted on {data.created_at ? new Date(data.created_at).toLocaleString("en-IN") : "Unknown"}
             </div>
           </Card>
 
           <Card title="Complaint Text">
-            <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap">
+            <p className="text-sm text-text-muted leading-relaxed whitespace-pre-wrap font-mono">
               {data.complaint_text || data.raw_text || "No text provided."}
             </p>
           </Card>
@@ -254,18 +254,18 @@ export default function ComplaintDetail() {
 
           <Card title="Officer Reply" className="flex-grow">
             {data.reply_text ? (
-              <div className="bg-[#F3F4E5]/40 border border-[#F3F4E5] rounded p-4 flex-grow">
-                <div className="flex items-center gap-2 text-green-700 font-semibold text-sm mb-2">
+              <div className="bg-primary/5 border border-primary/20 rounded p-4 flex-grow">
+                <div className="flex items-center gap-2 text-primary font-semibold text-sm mb-2">
                   <CheckCircle size={16} />
                   Reply Sent to Citizen
                 </div>
-                <p className="text-sm text-gray-700 whitespace-pre-wrap">{data.reply_text}</p>
+                <p className="text-sm text-text-high whitespace-pre-wrap font-mono">{data.reply_text}</p>
               </div>
             ) : (
-              <div className="bg-gray-50 border border-gray-100 rounded p-6 flex flex-col items-center justify-center text-center flex-grow">
-                <Clock size={24} className="text-gray-300 mb-2" />
-                <h4 className="text-sm font-semibold text-gray-700">Reply Not Sent</h4>
-                <p className="text-xs text-gray-500 mt-1 max-w-sm">
+              <div className="bg-void border border-border-inactive rounded p-6 flex flex-col items-center justify-center text-center flex-grow">
+                <Clock size={24} className="text-text-ghost mb-2" />
+                <h4 className="text-sm font-semibold text-text-muted tracking-wide uppercase">Reply Not Sent</h4>
+                <p className="text-xs text-text-ghost mt-1 max-w-sm">
                   This complaint has not been responded to yet. Use the "Reply to Citizen" button to generate a draft.
                 </p>
               </div>
@@ -281,14 +281,14 @@ export default function ComplaintDetail() {
             <div className="flex flex-col gap-2">
               <button
                 onClick={() => setShowReplyModal(true)}
-                className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-white bg-gov-primary hover:bg-red-800 py-2.5 rounded transition-all"
+                className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-void bg-primary hover:shadow-glow-cyan py-2.5 rounded transition-all"
               >
                 <MessageSquare size={16} />
                 Reply to Citizen
               </button>
               <button
                 onClick={() => setShowReportModal(true)}
-                className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 py-2.5 rounded transition-all"
+                className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-text-high bg-void border border-border-inactive hover:bg-surface-2 hover:border-primary/50 py-2.5 rounded transition-all"
               >
                 <Download size={16} />
                 Export Investigation Report
@@ -306,16 +306,16 @@ export default function ComplaintDetail() {
             </div>
             
             {data.severity_reason && (
-              <div className="bg-amber-50 border border-amber-200 rounded p-3 text-sm text-amber-800 mb-3">
-                <span className="font-semibold block mb-1">Severity Reason:</span>
-                {data.severity_reason}
+              <div className="bg-threat-high/10 border border-threat-high/30 rounded p-3 text-sm text-threat-high mb-3">
+                <span className="label-tactical text-threat-high block mb-1">Severity Reason:</span>
+                <span className="font-mono">{data.severity_reason}</span>
               </div>
             )}
             
             {data.summary && (
-              <div className="bg-gov-bg border border-gray-200 rounded p-3 text-sm text-gray-700">
-                <span className="font-semibold text-gray-500 uppercase text-xs block mb-1">Summary:</span>
-                {data.summary}
+              <div className="bg-void border border-border-inactive rounded p-3 text-sm text-text-muted">
+                <span className="label-tactical text-text-ghost block mb-1">Summary:</span>
+                <span className="font-mono">{data.summary}</span>
               </div>
             )}
           </Card>
@@ -325,7 +325,7 @@ export default function ComplaintDetail() {
             <Card title="Recommended Legal Sections">
               <div className="flex flex-wrap gap-2">
                 {sections.map((s: string) => (
-                  <span key={s} className="text-xs font-medium bg-blue-50 text-gov-blue border border-blue-200 px-2.5 py-1.5 rounded">
+                  <span key={s} className="text-xs font-mono font-medium bg-primary/10 text-primary border border-primary/20 px-2.5 py-1.5 rounded">
                     {s}
                   </span>
                 ))}
@@ -335,15 +335,15 @@ export default function ComplaintDetail() {
 
           {/* Deep Insights Trigger */}
           <Card title="Deep Investigation">
-            <div className="bg-blue-50/50 border border-blue-100 rounded p-4 text-center">
-              <Brain size={24} className="text-gov-blue mx-auto mb-2 opacity-80" />
-              <h4 className="text-sm font-semibold text-gray-800">Advanced AI Insights</h4>
-              <p className="text-xs text-gray-500 mt-1 mb-4">
+            <div className="bg-primary/5 border border-primary/20 rounded p-4 text-center">
+              <Brain size={24} className="text-primary mx-auto mb-2 opacity-80" />
+              <h4 className="text-sm font-semibold text-text-high">Advanced AI Insights</h4>
+              <p className="text-xs text-text-muted mt-1 mb-4 font-mono">
                 Run the RAG pipeline to discover similar past cases and get step-by-step investigation recommendations.
               </p>
               <button
                 onClick={() => setShowInsights(true)}
-                className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-white bg-gov-blue hover:bg-blue-900 py-2 rounded transition-all"
+                className="w-full flex items-center justify-center gap-2 text-sm font-semibold text-void bg-primary hover:shadow-glow-cyan py-2 rounded transition-all"
               >
                 <Brain size={14} />
                 Generate Deep Analysis
@@ -372,32 +372,32 @@ export default function ComplaintDetail() {
 
       {/* Export Report Modal */}
       {showReportModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white rounded shadow-lg w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-            <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="font-bold text-gray-900 flex items-center gap-2">
-                <FileText size={18} className="text-gov-primary" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-void/80 backdrop-blur-sm p-4">
+          <div className="bg-surface-1 border border-border-inactive rounded shadow-2xl shadow-void/50 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="px-5 py-4 border-b border-border-inactive flex items-center justify-between bg-void">
+              <h3 className="font-bold text-text-high flex items-center gap-2 tracking-wide uppercase text-sm">
+                <FileText size={16} className="text-primary" />
                 Generate Investigation Report
               </h3>
-              <button onClick={() => setShowReportModal(false)} className="text-gray-400 hover:text-gray-600">
+              <button onClick={() => setShowReportModal(false)} className="text-text-ghost hover:text-primary transition-colors">
                 <X size={18} />
               </button>
             </div>
             
             <div className="p-5 space-y-4">
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-text-muted font-mono">
                 This will generate a formal PDF report including the AI abstract, classification details, and recommended actions.
               </p>
               
               <div>
-                <div className="flex items-center justify-between mb-1">
-                  <label className="block text-sm font-semibold text-gray-800">
+                <div className="flex items-center justify-between mb-2">
+                  <label className="block text-xs font-semibold text-text-ghost uppercase tracking-wider">
                     Officer Final Decision / Notes
                   </label>
                   <button
                     onClick={generateDecision}
                     disabled={generatingDecision}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-gov-blue hover:text-blue-800 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-light transition-colors disabled:opacity-50"
                   >
                     {generatingDecision ? <Loader2 size={12} className="animate-spin" /> : <Wand2 size={12} />}
                     {generatingDecision ? "Generating..." : "Generate Draft with AI"}
@@ -407,15 +407,15 @@ export default function ComplaintDetail() {
                   value={officerNotes}
                   onChange={(e) => setOfficerNotes(e.target.value)}
                   placeholder="Enter final decision, actions taken, or remarks for the record..."
-                  className="w-full border border-gray-300 rounded p-3 text-sm focus:border-gov-primary focus:ring-1 focus:ring-gov-primary outline-none min-h-[120px]"
+                  className="w-full bg-void border border-border-inactive rounded p-3 text-sm text-text-high focus:border-primary focus:shadow-glow-cyan outline-none min-h-[120px] font-mono placeholder-text-ghost transition-all"
                 />
               </div>
             </div>
             
-            <div className="px-5 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
+            <div className="px-5 py-4 bg-void border-t border-border-inactive flex justify-end gap-3">
               <button
                 onClick={() => setShowReportModal(false)}
-                className="px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-200 rounded transition-colors"
+                className="px-4 py-2 text-sm font-semibold text-text-muted hover:text-text-high hover:bg-surface-2 rounded transition-colors"
                 disabled={generatingReport}
               >
                 Cancel
@@ -423,10 +423,10 @@ export default function ComplaintDetail() {
               <button
                 onClick={generatePDF}
                 disabled={generatingReport}
-                className="px-4 py-2 text-sm font-semibold text-white bg-gov-primary hover:bg-red-800 rounded flex items-center gap-2 transition-colors disabled:opacity-50"
+                className="px-4 py-2 text-sm font-semibold text-void bg-primary hover:shadow-glow-cyan rounded flex items-center gap-2 transition-all disabled:opacity-50"
               >
                 {generatingReport ? (
-                  <span className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+                  <span className="animate-spin h-4 w-4 border-2 border-void border-t-transparent rounded-full" />
                 ) : (
                   <Download size={16} />
                 )}

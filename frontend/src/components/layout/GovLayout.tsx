@@ -8,11 +8,11 @@ interface GovLayoutProps {
 
 export default function GovLayout({ children }: GovLayoutProps) {
   return (
-    <div className="flex flex-col min-h-screen bg-gov-bg">
+    <div className="flex flex-col min-h-screen bg-void">
       <GovHeader />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="flex-1 overflow-auto p-6">
+        <main className="flex-1 overflow-auto p-6 bg-void">
           {children}
         </main>
       </div>

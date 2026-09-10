@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CGIS // Cyber Grievance Intelligence System - Fraud Network</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-surface": "#dfe2ee",
+            "on-background": "#dfe2ee",
+            "surface-container-low": "#181c24",
+            "secondary-container": "#0566d9",
+            "secondary": "#adc6ff",
+            "on-secondary": "#002e6a",
+            "primary": "#4cd7f6",
+            "secondary-fixed-dim": "#adc6ff",
+            "surface-container": "#1c2028",
+            "on-tertiary-fixed": "#002113",
+            "surface-variant": "#31353e",
+            "on-secondary-container": "#e6ecff",
+            "surface": "#0f131c",
+            "on-surface": "#dfe2ee",
+            "on-tertiary-fixed-variant": "#005236",
+            "error-container": "#93000a",
+            "on-primary-container": "#00424f",
+            "secondary-fixed": "#d8e2ff",
+            "on-error": "#690005",
+            "tertiary-fixed-dim": "#4edea3",
+            "on-secondary-fixed": "#001a42",
+            "on-primary-fixed-variant": "#004e5c",
+            "surface-bright": "#353942",
+            "tertiary-fixed": "#6ffbbe",
+            "error": "#ffb4ab",
+            "tertiary-container": "#1bbd85",
+            "surface-tint": "#4cd7f6",
+            "on-error-container": "#ffdad6",
+            "primary-fixed": "#acedff",
+            "outline-variant": "#3d494c",
+            "on-tertiary-container": "#00452e",
+            "on-primary": "#003640",
+            "primary-container": "#06b6d4",
+            "surface-container-lowest": "#0a0e16",
+            "on-tertiary": "#003824",
+            "on-primary-fixed": "#001f26",
+            "tertiary": "#4edea3",
+            "background": "#0f131c",
+            "primary-fixed-dim": "#4cd7f6",
+            "on-secondary-fixed-variant": "#004395",
+            "outline": "#869397",
+            "surface-dim": "#0f131c",
+            "inverse-primary": "#00687a",
+            "inverse-on-surface": "#2c3039",
+            "on-surface-variant": "#bcc9cd",
+            "surface-container-highest": "#31353e",
+            "surface-container-high": "#262a33"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "margin": "1rem",
+            "space-xl": "1.5rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1rem",
+            "space-md": "0.75rem"
+          },
+          "fontFamily": {
+            "headline-lg-mobile": ["Inter"],
+            "label-code-sm": ["JetBrains Mono"],
+            "label-code-md": ["JetBrains Mono"],
+            "headline-xl": ["Inter"],
+            "label-code-lg": ["JetBrains Mono"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "body-sm": ["Inter"],
+            "label-tactical": ["JetBrains Mono"],
+            "headline-lg": ["Inter"],
+            "headline-xl-mobile": ["Inter"],
+            "body-lg": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg-mobile": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "label-code-sm": ["10px", { "lineHeight": "14px", "fontWeight": "500" }],
+            "label-code-md": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "headline-xl": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+            "label-code-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["18px", { "lineHeight": "24px", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "label-tactical": ["11px", { "lineHeight": "14px", "fontWeight": "600" }],
+            "headline-lg": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+            "headline-xl-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "700" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      vertical-align: middle;
+    }
+    .tactical-grid {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(61, 73, 76, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(61, 73, 76, 0.18) 1px, transparent 1px);
+    }
+    .pulse-glow-amber {
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.35);
+    }
+    .pulse-glow-red {
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+    }
+    .pulse-glow-cyan {
+      box-shadow: 0 0 14px rgba(76, 215, 246, 0.35);
+    }
+    @keyframes dashPulse {
+      to {
+        stroke-dashoffset: -40;
+      }
+    }
+    .animate-threat-propagation {
+      stroke-dasharray: 6, 6;
+      animation: dashPulse 2s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased select-none overflow-hidden h-screen w-screen flex flex-col">
+<!-- TOP APP BAR -->
+<header class="w-full h-14 px-4 flex items-center justify-between border-b border-outline-variant bg-surface-container-lowest shrink-0 z-50">
+<!-- Left branding & Search -->
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-3">
+<span class="w-2.5 h-2.5 bg-primary rounded-none shadow-[0_0_8px_#4cd7f6]"></span>
+<span class="font-label-code-md text-label-code-md tracking-wider uppercase text-primary font-bold">
+          CGIS // CYBER GRIEVANCE INTELLIGENCE SYSTEM
+        </span>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined text-outline absolute left-2.5 text-[18px]">search</span>
+<input class="bg-surface-container-low border border-outline-variant text-on-surface font-label-code-sm text-label-code-sm pl-9 pr-4 py-1.5 w-80 focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-outline outline-none" placeholder="GLOBAL ENTITY QUERY (CIDR, VPA, HASH, NODE ID)..." type="text"/>
+</div>
+</div>
+<!-- Center/Right Tactical Telemetry Status & User -->
+<div class="flex items-center gap-4">
+<div class="flex items-center gap-2 px-3 py-1 bg-surface-container-low border border-outline-variant">
+<span class="inline-block w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+<span class="font-label-tactical text-label-tactical text-amber-400">DEFCON 3 // LIVE FEED</span>
+</div>
+<div class="flex items-center gap-2 border-l border-outline-variant pl-4">
+<button class="w-8 h-8 flex items-center justify-center bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors" title="Notifications">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors" title="Terminal Console">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center bg-surface-container-low border border-outline-variant text-on-surface-variant hover:text-primary hover:border-primary transition-colors" title="Graph Matrix Config">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+</button>
+</div>
+<div class="flex items-center gap-3 border-l border-outline-variant pl-4">
+<div class="text-right">
+<div class="font-label-tactical text-label-tactical text-on-surface">Special Agent V. Sharma</div>
+<div class="font-label-code-sm text-label-code-sm text-outline">SEC-OPS LEAD ANALYST</div>
+</div>
+<div class="w-8 h-8 bg-surface-container border border-primary text-primary flex items-center justify-center font-label-tactical text-label-tactical font-bold">
+          VS
+        </div>
+</div>
+</div>
+</header>
+<!-- MAIN OPERATIONAL WORKSPACE (SPLIT RAIL + VIEWPORT) -->
+<div class="flex-1 flex overflow-hidden relative">
+<!-- LEFT SIDE TACTICAL RAIL -->
+<aside class="w-64 flex flex-col justify-between border-r border-outline-variant bg-surface-container-lowest shrink-0 z-40 p-space-sm">
+<!-- Rail Header -->
+<div>
+<div class="flex items-center justify-between pb-3 mb-2 border-b border-outline-variant px-2">
+<div>
+<div class="font-label-tactical text-label-tactical text-primary uppercase font-bold">INTEL OPS</div>
+<div class="font-label-code-sm text-label-code-sm text-outline">SECTOR 04</div>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">shield</span>
+</div>
+<!-- Rail Main Nav (Tab 4 Fraud Network Active) -->
+<nav class="space-y-1">
+<!-- 1: Dashboard -->
+<a class="w-full flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150 font-label-tactical text-label-tactical tracking-widest uppercase" href="#">
+<span class="material-symbols-outlined text-[18px]">dashboard</span>
+<span>Dashboard</span>
+</a>
+<!-- 2: Submit Complaint -->
+<a class="w-full flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150 font-label-tactical text-label-tactical tracking-widest uppercase" href="#">
+<span class="material-symbols-outlined text-[18px]">post_add</span>
+<span>Submit Complaint</span>
+</a>
+<!-- 3: Investigator View -->
+<a class="w-full flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-150 font-label-tactical text-label-tactical tracking-widest uppercase" href="#">
+<span class="material-symbols-outlined text-[18px]">troubleshoot</span>
+<span>Investigator View</span>
+</a>
+<!-- 4: Fraud Network (ACTIVE PER JSON) -->
+<a class="w-full flex items-center gap-3 px-3 py-2 bg-surface-container-low text-primary border-l-2 border-primary font-bold transition-all duration-150 font-label-tactical text-label-tactical tracking-widest uppercase" href="#">
+<span class="material-symbols-outlined text-[18px]">hub</span>
+<span>Fraud Network</span>
+</a>
+</nav>
+</div>
+<!-- Action & Bottom Rail Footers -->
+<div>
+<button class="w-full py-2 mb-4 bg-primary-container text-on-primary font-label-tactical text-label-tactical font-bold flex items-center justify-center gap-2 hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+<span>TERMINAL ACCESS</span>
+</button>
+<div class="border-t border-outline-variant pt-2 space-y-1">
+<a class="w-full flex items-center gap-3 px-3 py-1.5 text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors font-label-code-sm text-label-code-sm" href="#">
+<span class="material-symbols-outlined text-[16px]">data_object</span>
+<span>System Logs</span>
+</a>
+<a class="w-full flex items-center gap-3 px-3 py-1.5 text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors font-label-code-sm text-label-code-sm" href="#">
+<span class="material-symbols-outlined text-[16px]">monitor_heart</span>
+<span>Diagnostics</span>
+</a>
+<a class="w-full flex items-center gap-3 px-3 py-1.5 text-outline hover:text-on-surface hover:bg-surface-container-low transition-colors font-label-code-sm text-label-code-sm" href="#">
+<span class="material-symbols-outlined text-[16px]">settings</span>
+<span>Node Config</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- CENTER & RIGHT: GRAPH VIEWPORT & DETAILS -->
+<main class="flex-1 flex flex-col relative overflow-hidden bg-surface-container-lowest">
+<!-- TOOLBAR / CONTROLS STRIP AT TOP OF WORKSPACE -->
+<div class="h-12 border-b border-outline-variant bg-surface-container-low px-4 flex items-center justify-between shrink-0 z-30">
+<!-- Legend Pills with Filter Toggles -->
+<div class="flex items-center gap-2 overflow-x-auto">
+<span class="font-label-tactical text-label-tactical text-outline mr-1 tracking-wider uppercase">FILTERS:</span>
+<!-- Red: Complaints -->
+<label class="flex items-center gap-1.5 px-2.5 py-1 bg-surface-container border border-red-500/40 cursor-pointer hover:border-red-400 transition-colors">
+<span class="w-2 h-2 rounded-full bg-red-500"></span>
+<span class="font-label-tactical text-label-tactical text-red-400">Complaints (14)</span>
+<input checked="" class="w-3 h-3 text-red-500 bg-surface-container border-outline-variant rounded-none focus:ring-0 ml-1" type="checkbox"/>
+</label>
+<!-- Blue: Phone Numbers -->
+<label class="flex items-center gap-1.5 px-2.5 py-1 bg-surface-container border border-blue-500/40 cursor-pointer hover:border-blue-400 transition-colors">
+<span class="w-2 h-2 rounded-full bg-blue-400"></span>
+<span class="font-label-tactical text-label-tactical text-blue-300">Phones (28)</span>
+<input checked="" class="w-3 h-3 text-blue-500 bg-surface-container border-outline-variant rounded-none focus:ring-0 ml-1" type="checkbox"/>
+</label>
+<!-- Green: Email Nodes -->
+<label class="flex items-center gap-1.5 px-2.5 py-1 bg-surface-container border border-emerald-500/40 cursor-pointer hover:border-emerald-400 transition-colors">
+<span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+<span class="font-label-tactical text-label-tactical text-emerald-300">Emails (19)</span>
+<input checked="" class="w-3 h-3 text-emerald-500 bg-surface-container border-outline-variant rounded-none focus:ring-0 ml-1" type="checkbox"/>
+</label>
+<!-- Gold: Crypto Wallets -->
+<label class="flex items-center gap-1.5 px-2.5 py-1 bg-surface-container border border-amber-500/50 cursor-pointer hover:border-amber-400 transition-colors">
+<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+<span class="font-label-tactical text-label-tactical text-amber-300 font-bold">Wallets (9)</span>
+<input checked="" class="w-3 h-3 text-amber-500 bg-surface-container border-outline-variant rounded-none focus:ring-0 ml-1" type="checkbox"/>
+</label>
+<!-- Cyan: Financial VPAs / Mule Accounts -->
+<label class="flex items-center gap-1.5 px-2.5 py-1 bg-surface-container border border-primary/40 cursor-pointer hover:border-primary transition-colors">
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+<span class="font-label-tactical text-label-tactical text-primary">Bank/VPAs (22)</span>
+<input checked="" class="w-3 h-3 text-primary bg-surface-container border-outline-variant rounded-none focus:ring-0 ml-1" type="checkbox"/>
+</label>
+</div>
+<!-- Controls: Layout Selector, Time Scrubber, Zoom Controls -->
+<div class="flex items-center gap-3">
+<!-- Layout Algorithm Selector -->
+<div class="flex items-center gap-1 bg-surface-container px-2 py-1 border border-outline-variant">
+<span class="font-label-code-sm text-label-code-sm text-outline uppercase">ALG:</span>
+<select class="bg-transparent border-none text-primary font-label-tactical text-label-tactical py-0 pr-6 pl-1 focus:ring-0 cursor-pointer">
+<option selected="" value="force">Force-Directed</option>
+<option value="hierarchical">Hierarchical Cluster</option>
+<option value="radial">Timeline Radial</option>
+</select>
+</div>
+<!-- Time Scrubber / Temporal Scope -->
+<div class="flex items-center gap-2 px-2.5 py-1 bg-surface-container border border-outline-variant">
+<span class="material-symbols-outlined text-outline text-[16px]">schedule</span>
+<span class="font-label-code-sm text-label-code-sm text-on-surface">LAST 72H</span>
+<span class="w-16 h-1.5 bg-surface-variant flex items-center">
+<span class="w-10 h-full bg-primary"></span>
+</span>
+</div>
+<!-- Zoom & Reset Actions -->
+<div class="flex items-center border border-outline-variant">
+<button class="w-7 h-7 flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface text-[16px] border-r border-outline-variant" title="Zoom In">+</button>
+<button class="w-7 h-7 flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-on-surface text-[16px] border-r border-outline-variant" title="Zoom Out">−</button>
+<button class="w-7 h-7 flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-primary text-[14px] border-r border-outline-variant" title="Recenter View">
+<span class="material-symbols-outlined text-[15px]">filter_center_focus</span>
+</button>
+<button class="px-2 h-7 flex items-center justify-center bg-surface-container hover:bg-surface-container-high text-outline hover:text-on-surface font-label-code-sm text-label-code-sm uppercase" title="Reset Filters">
+              RESET
+            </button>
+</div>
+</div>
+</div>
+<!-- WORKSPACE AREA: CANVAS (78%) + FLOATING INSPECTOR (22%) -->
+<div class="flex-1 relative overflow-hidden flex">
+<!-- NETWORK CANVAS GRAPH AREA -->
+<div class="flex-1 h-full tactical-grid relative overflow-hidden bg-[#0a0e16]">
+<!-- Canvas Coordinate HUD Marks -->
+<div class="absolute top-3 left-4 font-label-code-sm text-label-code-sm text-outline/60 pointer-events-none flex items-center gap-4">
+<span>GRID: SECT-04 // LAT: 22.5726° N, 88.3639° E</span>
+<span>CENTRALITY DENSITY: 0.842</span>
+<span>RENDER ENGINE: WEBGL MATRIX v3.4</span>
+</div>
+<div class="absolute bottom-3 left-4 font-label-code-sm text-label-code-sm text-outline/60 pointer-events-none">
+            SYNCED: 84 NODES / 139 DIRECTED ARCS / 3 ACTIVE CAMPAIGNS DETECTED
+          </div>
+<!-- INTERACTIVE SVG LINK ANALYSIS GRAPH -->
+<svg class="w-full h-full cursor-grab active:cursor-grabbing" fill="none" viewbox="0 0 1200 780" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<marker id="arrow-cyan" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="24" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#4cd7f6"></path>
+</marker>
+<marker id="arrow-amber" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="26" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"></path>
+</marker>
+<marker id="arrow-red" markerheight="6" markerwidth="6" orient="auto-start-reverse" refx="24" refy="5" viewbox="0 0 10 10">
+<path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"></path>
+</marker>
+<!-- Radial glow filters -->
+<filter height="180%" id="gold-glow" width="180%" x="-40%" y="-40%">
+<fegaussianblur result="blur" stddeviation="5"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+<filter height="180%" id="red-glow" width="180%" x="-40%" y="-40%">
+<fegaussianblur result="blur" stddeviation="4"></fegaussianblur>
+<fecomposite in="SourceGraphic" in2="blur" operator="over"></fecomposite>
+</filter>
+</defs>
+<!-- SYNDICATE BOUNDING CLUSTER ENVELOPE (HULL) -->
+<polygon fill="rgba(239, 68, 68, 0.03)" points="120,80 620,60 760,420 540,580 180,520" stroke="rgba(239, 68, 68, 0.25)" stroke-dasharray="4 4" stroke-width="1.5"></polygon>
+<text fill="#ef4444" font-family="JetBrains Mono" font-size="10" font-weight="600" letter-spacing="0.1em" x="140" y="85">DETECTION REGION // THREAT SYNDICATE 'KOLKATA-JAMTARA HYBRID RING'</text>
+<!-- CONNECTING EDGES -->
+<!-- Edge: Complaint 8902 -> Phone 1 -->
+<line stroke="#3d494c" stroke-width="1.5" x1="190" x2="360" y1="180" y2="150"></line>
+<text fill="#869397" font-family="JetBrains Mono" font-size="9" x="250" y="155">SMS Phishing</text>
+<!-- Edge: Complaint 8914 -> Phone 1 -->
+<line stroke="#3d494c" stroke-width="1.5" x1="200" x2="360" y1="310" y2="150"></line>
+<text fill="#869397" font-family="JetBrains Mono" font-size="9" x="260" y="220">Voice Call Scam</text>
+<!-- Edge: Phone 1 -> Mule Bank HDFC -->
+<line marker-end="url(#arrow-cyan)" stroke="#4cd7f6" stroke-width="1.5" x1="360" x2="520" y1="150" y2="240"></line>
+<text fill="#4cd7f6" font-family="JetBrains Mono" font-size="9" x="410" y="185">Registered Under</text>
+<!-- Edge: Complaint 9012 -> Mule Bank Axis -->
+<line stroke="#ef4444" stroke-width="1.5" x1="180" x2="380" y1="450" y2="400"></line>
+<text fill="#ffb4ab" font-family="JetBrains Mono" font-size="9" x="240" y="440">Transferred INR 2.1L</text>
+<!-- Edge: Mule Bank Axis -> Email darkmule -->
+<line stroke="#3d494c" stroke-width="1.5" x1="380" x2="510" y1="400" y2="480"></line>
+<text fill="#869397" font-family="JetBrains Mono" font-size="9" x="415" y="455">Alert Forwarding</text>
+<!-- Edge: Phone 2 -> Email darkmule -->
+<line stroke="#3d494c" stroke-width="1.5" x1="340" x2="510" y1="280" y2="480"></line>
+<text fill="#869397" font-family="JetBrains Mono" font-size="9" x="435" y="380">2FA Linked</text>
+<!-- CRITICAL THREAT PROPAGATION: Mule Banks -> TARGET WALLET (Amber Hub: 0x71C...49A2) -->
+<line marker-end="url(#arrow-cyan)" stroke="#4cd7f6" stroke-width="2" x1="520" x2="680" y1="240" y2="300"></line>
+<text fill="#4cd7f6" font-family="JetBrains Mono" font-size="9" x="575" y="260">P2P Purchase (USDT)</text>
+<!-- Animated Threat Line: Axis to Wallet -->
+<line class="animate-threat-propagation" marker-end="url(#arrow-amber)" stroke="#f59e0b" stroke-width="2.5" x1="380" x2="680" y1="400" y2="300"></line>
+<text fill="#f59e0b" font-family="JetBrains Mono" font-size="10" font-weight="600" x="500" y="335">INR 18.4L Laundering Flow</text>
+<!-- Edge: Target Wallet -> Secondary Wallet bc1qxy -->
+<line marker-end="url(#arrow-amber)" stroke="#f59e0b" stroke-dasharray="3 3" stroke-width="1.5" x1="680" x2="890" y1="300" y2="210"></line>
+<text fill="#f59e0b" font-family="JetBrains Mono" font-size="9" x="760" y="240">Cross-Chain Bridge</text>
+<!-- Edge: Target Wallet -> Outflow Exchange Binance -->
+<line marker-end="url(#arrow-amber)" stroke="#f59e0b" stroke-width="2" x1="680" x2="910" y1="300" y2="380"></line>
+<text fill="#f59e0b" font-family="JetBrains Mono" font-size="9" x="765" y="355">Cashout: $92,000 USDT</text>
+<!-- Edge: Target Wallet -> OKX P2P Escrow -->
+<line marker-end="url(#arrow-amber)" stroke="#f59e0b" stroke-width="1.5" x1="680" x2="820" y1="300" y2="490"></line>
+<text fill="#f59e0b" font-family="JetBrains Mono" font-size="9" x="710" y="420">Escrow Split</text>
+<!-- Edge: spoof-alert@... to C2 server call -->
+<line stroke="#3d494c" stroke-width="1.2" x1="320" x2="480" y1="80" y2="100"></line>
+<line stroke="#3d494c" stroke-dasharray="2 2" stroke-width="1.2" x1="480" x2="680" y1="100" y2="300"></line>
+<text fill="#869397" font-family="JetBrains Mono" font-size="9" x="490" y="95">C2 Phish Dispatch</text>
+<!-- NODES RENDERING -->
+<!-- 1. COMPLAINT NODES (RED) -->
+<!-- CGIS-8902 -->
+<g class="cursor-pointer group">
+<circle cx="190" cy="180" fill="#181c24" filter="url(#red-glow)" r="18" stroke="#ef4444" stroke-width="2"></circle>
+<circle cx="190" cy="180" fill="#ef4444" r="6"></circle>
+<rect fill="#111827" height="20" stroke="#ef4444" stroke-width="1" width="104" x="138" y="206"></rect>
+<text fill="#ffb4ab" font-family="JetBrains Mono" font-size="10" font-weight="700" text-anchor="middle" x="190" y="220">CGIS-8902</text>
+</g>
+<!-- CGIS-8914 -->
+<g class="cursor-pointer group">
+<circle cx="200" cy="310" fill="#181c24" r="16" stroke="#ef4444" stroke-width="1.8"></circle>
+<circle cx="200" cy="310" fill="#ef4444" r="5"></circle>
+<rect fill="#111827" height="18" stroke="#3d494c" stroke-width="1" width="100" x="150" y="334"></rect>
+<text fill="#dfe2ee" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="200" y="347">CGIS-8914</text>
+</g>
+<!-- CGIS-9012 -->
+<g class="cursor-pointer group">
+<circle cx="180" cy="450" fill="#181c24" filter="url(#red-glow)" r="20" stroke="#ef4444" stroke-width="2.2"></circle>
+<circle class="animate-pulse" cx="180" cy="450" fill="#ef4444" r="7"></circle>
+<rect fill="#111827" height="20" stroke="#ef4444" stroke-width="1" width="110" x="125" y="478"></rect>
+<text fill="#ffb4ab" font-family="JetBrains Mono" font-size="10" font-weight="700" text-anchor="middle" x="180" y="492">CGIS-9012 [CRIT]</text>
+</g>
+<!-- 2. PHONE NUMBER NODES (BLUE) -->
+<!-- Phone 1 -->
+<g class="cursor-pointer group">
+<rect fill="#181c24" height="28" rx="2" stroke="#3b82f6" stroke-width="1.5" width="110" x="305" y="136"></rect>
+<circle cx="318" cy="150" fill="#60a5fa" r="4"></circle>
+<text fill="#93c5fd" font-family="JetBrains Mono" font-size="10" text-anchor="middle" x="365" y="154">+91 98201 44109</text>
+</g>
+<!-- Phone 2 -->
+<g class="cursor-pointer group">
+<rect fill="#181c24" height="28" rx="2" stroke="#3b82f6" stroke-width="1.2" width="110" x="285" y="266"></rect>
+<circle cx="298" cy="280" fill="#60a5fa" r="4"></circle>
+<text fill="#93c5fd" font-family="JetBrains Mono" font-size="10" text-anchor="middle" x="345" y="284">+91 70411 98322</text>
+</g>
+<!-- 3. EMAIL NODES (GREEN) -->
+<!-- Email spoof-alert -->
+<g class="cursor-pointer group">
+<rect fill="#181c24" height="26" rx="2" stroke="#10b981" stroke-width="1.2" width="140" x="250" y="66"></rect>
+<circle cx="262" cy="79" fill="#34d399" r="4"></circle>
+<text fill="#a7f3d0" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle" x="325" y="83">spoof-alert@sbi-kyc.in</text>
+</g>
+<!-- Email darkmule -->
+<g class="cursor-pointer group">
+<rect fill="#181c24" height="26" rx="2" stroke="#10b981" stroke-width="1.5" width="140" x="440" y="466"></rect>
+<circle cx="452" cy="479" fill="#34d399" r="4"></circle>
+<text fill="#a7f3d0" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle" x="515" y="483">darkmule88@proton.me</text>
+</g>
+<!-- 4. MULE BANK & VPA NODES (CYAN) -->
+<!-- HDFC 4110 -->
+<g class="cursor-pointer group">
+<polygon fill="#181c24" points="520,222 538,240 520,258 502,240" stroke="#4cd7f6" stroke-width="1.8"></polygon>
+<rect fill="#111827" height="18" stroke="#3d494c" stroke-width="1" width="110" x="465" y="196"></rect>
+<text fill="#acedff" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="520" y="209">HDFC 4110 9982</text>
+</g>
+<!-- Axis 99201 -->
+<g class="cursor-pointer group">
+<polygon fill="#181c24" points="380,382 398,400 380,418 362,400" stroke="#4cd7f6" stroke-width="2"></polygon>
+<rect fill="#111827" height="18" stroke="#4cd7f6" stroke-width="1" width="110" x="325" y="356"></rect>
+<text fill="#acedff" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="380" y="369">Axis 99201 1042</text>
+</g>
+<!-- 5. CRYPTO WALLET NODES (GOLD) -->
+<!-- TARGET SELECTED HUB WALLET: 0x71C...49A2 -->
+<g class="cursor-pointer" id="node-active-hub">
+<!-- Animated halo / target radar -->
+<circle class="animate-spin" cx="680" cy="300" fill="none" opacity="0.6" r="38" stroke="#f59e0b" stroke-dasharray="4 4" stroke-width="1" style="animation-duration: 14s;"></circle>
+<circle cx="680" cy="300" fill="#181c24" filter="url(#gold-glow)" r="28" stroke="#f59e0b" stroke-width="3"></circle>
+<circle cx="680" cy="300" fill="#f59e0b" opacity="0.8" r="14"></circle>
+<text fill="#0a0e16" font-family="JetBrains Mono" font-size="11" font-weight="800" text-anchor="middle" x="680" y="304">TRX</text>
+<!-- Target Tag Banner -->
+<rect fill="#111827" height="24" stroke="#f59e0b" stroke-width="1.5" width="190" x="585" y="342"></rect>
+<text fill="#fde68a" font-family="JetBrains Mono" font-size="11" font-weight="700" text-anchor="middle" x="680" y="358">0x71C84...49A2 (MULE HUB)</text>
+<!-- Selection Reticle Corners -->
+<path d="M 645 265 L 640 265 L 640 270" fill="none" stroke="#f59e0b" stroke-width="2"></path>
+<path d="M 715 265 L 720 265 L 720 270" fill="none" stroke="#f59e0b" stroke-width="2"></path>
+<path d="M 640 330 L 640 335 L 645 335" fill="none" stroke="#f59e0b" stroke-width="2"></path>
+<path d="M 720 330 L 720 335 L 715 335" fill="none" stroke="#f59e0b" stroke-width="2"></path>
+</g>
+<!-- Secondary Cold Storage / Outflow Nodes -->
+<!-- Wallet 2 (bc1qxy) -->
+<g class="cursor-pointer">
+<circle cx="890" cy="210" fill="#181c24" r="15" stroke="#f59e0b" stroke-width="1.5"></circle>
+<circle cx="890" cy="210" fill="#f59e0b" r="5"></circle>
+<text fill="#fde68a" font-family="JetBrains Mono" font-size="9" text-anchor="middle" x="890" y="238">bc1qxy88z...09a</text>
+</g>
+<!-- Exchange Hot Wallet (Binance) -->
+<g class="cursor-pointer">
+<rect fill="#181c24" height="30" stroke="#f59e0b" stroke-width="1.8" width="124" x="850" y="366"></rect>
+<text fill="#fbbf24" font-family="JetBrains Mono" font-size="10" font-weight="700" text-anchor="middle" x="912" y="385">Binance Hot Wallet</text>
+</g>
+<!-- OKX P2P Escrow -->
+<g class="cursor-pointer">
+<rect fill="#181c24" height="28" stroke="#3d494c" stroke-width="1.2" width="120" x="760" y="476"></rect>
+<text fill="#dfe2ee" font-family="JetBrains Mono" font-size="9.5" text-anchor="middle" x="820" y="494">OKX P2P Escrow #9</text>
+</g>
+</svg>
+<!-- MINI FLOATING CANVAS HUD (TOP RIGHT OVERLAY) -->
+<div class="absolute top-4 right-4 bg-surface-container-low/95 border border-outline-variant p-2.5 backdrop-blur-md flex flex-col gap-1 w-48 shadow-lg pointer-events-none">
+<div class="font-label-code-sm text-label-code-sm text-primary flex items-center justify-between">
+<span>LIVE CLUSTER METRICS</span>
+<span class="w-1.5 h-1.5 bg-primary animate-ping"></span>
+</div>
+<div class="border-t border-outline-variant my-1"></div>
+<div class="flex justify-between font-label-code-sm text-label-code-sm text-outline">
+<span>Syndicate Nodes:</span>
+<span class="text-on-surface">9 Entities</span>
+</div>
+<div class="flex justify-between font-label-code-sm text-label-code-sm text-outline">
+<span>Velocity (24h):</span>
+<span class="text-amber-400">14 Txs / hr</span>
+</div>
+<div class="flex justify-between font-label-code-sm text-label-code-sm text-outline">
+<span>Total Intercepted:</span>
+<span class="text-primary font-bold">INR 48.6L</span>
+</div>
+</div>
+</div>
+<!-- RIGHT-SIDE FLOATING DETAILS PANEL (NODE INSPECTOR) ~22% WIDTH -->
+<aside class="w-80 lg:w-96 h-full border-l border-outline-variant bg-surface-container-lowest flex flex-col shrink-0 z-30 overflow-y-auto">
+<!-- Inspector Header -->
+<div class="h-12 border-b border-outline-variant bg-surface-container-low px-4 flex items-center justify-between shrink-0">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 bg-amber-400 shadow-[0_0_8px_#f59e0b]"></span>
+<span class="font-label-tactical text-label-tactical text-on-surface tracking-wider uppercase font-bold">
+                NODE INSPECTOR // SELECTED ENTITY
+              </span>
+</div>
+<button class="w-6 h-6 flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container">
+<span class="material-symbols-outlined text-[16px]">close</span>
+</button>
+</div>
+<!-- Active Node Banner & Risk Flag -->
+<div class="p-space-md border-b border-outline-variant bg-surface-container-low/50">
+<div class="flex items-center justify-between mb-1.5">
+<span class="font-label-code-sm text-label-code-sm text-amber-400 uppercase font-bold px-1.5 py-0.5 bg-amber-500/10 border border-amber-500/30">
+                CRYPTO WALLET (TETHER TRC-20)
+              </span>
+<span class="flex items-center gap-1 font-label-code-sm text-label-code-sm text-red-400 bg-red-500/15 border border-red-500/40 px-1.5 py-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></span>
+                SCORE: 94/100
+              </span>
+</div>
+<div class="font-headline-md text-headline-md text-on-surface break-all font-label-code-md">
+              0x71C849A2...890C
+            </div>
+<div class="flex items-center gap-2 mt-1">
+<span class="font-label-code-sm text-label-code-sm text-outline">IDENTIFIER:</span>
+<span class="font-label-code-sm text-label-code-sm text-amber-300">Mule Wallet: 0x71C...49A2</span>
+<button class="text-outline hover:text-primary" title="Copy Hash"><span class="material-symbols-outlined text-[14px]">content_copy</span></button>
+</div>
+</div>
+<!-- Forensic Metadata List -->
+<div class="p-space-md border-b border-outline-variant space-y-2.5">
+<div class="font-label-tactical text-label-tactical text-primary uppercase font-bold tracking-wider mb-2">
+              ENTITY ATTRIBUTES &amp; TELEMETRY
+            </div>
+<!-- Attribute Rows -->
+<div class="flex justify-between items-center py-1 border-b border-outline-variant/40">
+<span class="font-label-code-sm text-label-code-sm text-outline uppercase">Entity Type</span>
+<span class="font-label-code-sm text-label-code-sm text-on-surface font-semibold">Crypto Wallet (Tether TRC-20)</span>
+</div>
+<div class="flex justify-between items-center py-1 border-b border-outline-variant/40">
+<span class="font-label-code-sm text-label-code-sm text-outline uppercase">First Observed</span>
+<span class="font-label-code-sm text-label-code-sm text-on-surface">18 Oct 2024 03:12 IST</span>
+</div>
+<div class="flex justify-between items-center py-1 border-b border-outline-variant/40">
+<span class="font-label-code-sm text-label-code-sm text-outline uppercase">Degree Centrality</span>
+<span class="font-label-code-sm text-label-code-sm text-amber-400 font-bold">8 Cases (High Hub Degree)</span>
+</div>
+<div class="flex justify-between items-center py-1 border-b border-outline-variant/40">
+<span class="font-label-code-sm text-label-code-sm text-outline uppercase">Cumulative Inflow</span>
+<span class="font-label-code-sm text-label-code-sm text-primary font-bold">$148,250 USDT (~₹1.24 Cr)</span>
+</div>
+<div class="flex justify-between items-center py-1 border-b border-outline-variant/40">
+<span class="font-label-code-sm text-label-code-sm text-outline uppercase">Risk Assessment</span>
+<span class="font-label-tactical text-label-tactical text-red-400 font-bold">CRITICAL THREAT (94/100)</span>
+</div>
+<div class="flex justify-between items-center py-1">
+<span class="font-label-code-sm text-label-code-sm text-outline uppercase">Associated Syndicate</span>
+<span class="font-label-code-sm text-label-code-sm text-amber-300 text-right">Kolkata-Jamtara Hybrid Ring</span>
+</div>
+</div>
+<!-- Connected Entities Accordion -->
+<div class="p-space-md flex-1 space-y-3">
+<div class="font-label-tactical text-label-tactical text-outline uppercase tracking-wider font-bold">
+              CONNECTED TOPOLOGY ACCORDION
+            </div>
+<!-- Group 1: Linked Complaints -->
+<div class="border border-outline-variant bg-surface-container-low">
+<div class="px-3 py-2 flex items-center justify-between border-b border-outline-variant bg-surface-container cursor-pointer">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-red-500"></span>
+<span class="font-label-tactical text-label-tactical text-on-surface font-semibold uppercase">Linked Complaints (3)</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[16px]">expand_less</span>
+</div>
+<div class="p-2 space-y-1.5 font-label-code-sm text-label-code-sm">
+<div class="flex items-center justify-between p-1.5 bg-surface-container-lowest border border-outline-variant/60 hover:border-red-500/50">
+<span class="text-red-400 font-bold">CGIS-8902</span>
+<span class="text-outline">₹4,20,000</span>
+<span class="text-on-surface-variant">FIR #419/24</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-surface-container-lowest border border-outline-variant/60 hover:border-red-500/50">
+<span class="text-red-400 font-bold">CGIS-8711</span>
+<span class="text-outline">₹8,90,000</span>
+<span class="text-on-surface-variant">Cyber Cell W.B.</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-surface-container-lowest border border-outline-variant/60 hover:border-red-500/50">
+<span class="text-red-400 font-bold">CGIS-8604</span>
+<span class="text-outline">₹1,50,000</span>
+<span class="text-on-surface-variant">FIR #102/24</span>
+</div>
+</div>
+</div>
+<!-- Group 2: Outflow Exchanges -->
+<div class="border border-outline-variant bg-surface-container-low">
+<div class="px-3 py-2 flex items-center justify-between border-b border-outline-variant bg-surface-container cursor-pointer">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-amber-400"></span>
+<span class="font-label-tactical text-label-tactical text-on-surface font-semibold uppercase">Outflow Exchanges (2)</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[16px]">expand_less</span>
+</div>
+<div class="p-2 space-y-1.5 font-label-code-sm text-label-code-sm">
+<div class="flex items-center justify-between p-1.5 bg-surface-container-lowest border border-outline-variant/60">
+<span class="text-amber-300 font-medium">Binance Hot Wallet</span>
+<span class="text-outline">$92,000 USDT</span>
+<span class="text-primary text-[9px] uppercase">LEO SUBPOENA READY</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-surface-container-lowest border border-outline-variant/60">
+<span class="text-amber-300 font-medium">OKX P2P Escrow</span>
+<span class="text-outline">$56,250 USDT</span>
+<span class="text-outline text-[9px] uppercase">FLAGGED VENDOR</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Investigator Action Buttons Strip -->
+<div class="p-space-md border-t border-outline-variant bg-surface-container-low space-y-2 mt-auto">
+<!-- Amber Primary: Flag for Asset Freeze Request -->
+<button class="w-full py-2.5 px-3 bg-amber-500 hover:bg-amber-400 text-surface-container-lowest font-label-tactical text-label-tactical font-bold flex items-center justify-center gap-2 transition-all shadow-[0_0_12px_rgba(245,158,11,0.25)]">
+<span class="material-symbols-outlined text-[16px]">gavel</span>
+<span>FLAG FOR ASSET FREEZE REQUEST</span>
+</button>
+<!-- Ghost Secondary: Isolate Subgraph Cluster -->
+<button class="w-full py-2 px-3 border border-outline-variant hover:border-primary text-on-surface hover:text-primary bg-transparent font-label-tactical text-label-tactical flex items-center justify-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-[16px]">grain</span>
+<span>ISOLATE SUBGRAPH CLUSTER</span>
+</button>
+</div>
+</aside>
+</div>
+</main>
+</div>
+</body></html>
