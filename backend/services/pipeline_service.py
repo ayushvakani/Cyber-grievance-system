@@ -82,15 +82,18 @@ class ProcessingPipeline:
             # 3. Regex Enrichment
             entities = self.llm.validate_entities(text, ai_data.get('entities', {}))
 
-            # OSINT Enrichment (Run asyncio loop in thread)
+            # OSINT Enrichment — non-fatal if it fails
             from backend.services.osint_service import osint_service
             import asyncio
+            osint_data_map = {}
             try:
-                loop = asyncio.get_event_loop()
-                osint_data_map = loop.run_until_complete(osint_service.enrich_entities(entities))
-            except RuntimeError:
-                # If no event loop in this thread, create one
-                osint_data_map = asyncio.run(osint_service.enrich_entities(entities))
+                try:
+                    loop = asyncio.get_event_loop()
+                    osint_data_map = loop.run_until_complete(osint_service.enrich_entities(entities))
+                except RuntimeError:
+                    osint_data_map = asyncio.run(osint_service.enrich_entities(entities))
+            except Exception as osint_err:
+                logger.warning(f"[Pipeline] OSINT enrichment skipped (non-fatal): {osint_err}")
 
             # 4. Update Complaint Table
             complaint.crime_type = ai_data.get('crime_type')
@@ -132,32 +135,25 @@ class ProcessingPipeline:
                     )
                     db.add(new_entity)
 
-            # Day 53: Pipeline Integration
-            # Call graph_service and embedding_service in parallel using asyncio.gather
-            metadata = {
-                "crime_type": complaint.crime_type,
-                "severity": complaint.severity,
-                "date": str(getattr(complaint, 'created_at', 'Unknown'))
-            }
-            
-            async def parallel_store():
-                emb = self.emb_service.generate_embedding(text)
-                await asyncio.gather(
-                    asyncio.to_thread(self.graph_service.build_complaint_graph, complaint.complaint_id, complaint.crime_type, complaint.severity, entities),
-                    asyncio.to_thread(self.emb_service.store_in_chromadb, complaint.complaint_id, text, emb, metadata)
-                )
-
+            # Neo4j Graph — non-fatal if Neo4j is offline
             try:
-                loop = asyncio.get_running_loop()
-            except RuntimeError:
-                loop = None
+                self.graph_service.build_complaint_graph(
+                    complaint.complaint_id, complaint.crime_type, complaint.severity, entities
+                )
+            except Exception as graph_err:
+                logger.warning(f"[Pipeline] Neo4j graph skipped (non-fatal): {graph_err}")
 
-            if loop is None:
-                asyncio.run(parallel_store())
-            else:
-                self.graph_service.build_complaint_graph(complaint.complaint_id, complaint.crime_type, complaint.severity, entities)
+            # ChromaDB Embeddings — non-fatal if embedding model fails
+            try:
+                metadata = {
+                    "crime_type": complaint.crime_type,
+                    "severity": complaint.severity,
+                    "date": str(getattr(complaint, 'created_at', 'Unknown'))
+                }
                 emb = self.emb_service.generate_embedding(text)
                 self.emb_service.store_in_chromadb(complaint.complaint_id, text, emb, metadata)
+            except Exception as emb_err:
+                logger.warning(f"[Pipeline] ChromaDB embedding skipped (non-fatal): {emb_err}")
 
             try:
                 # [Optimization] We disabled pre-generating CRAG insights here to speed up pipeline time!

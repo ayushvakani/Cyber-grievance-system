@@ -218,7 +218,7 @@ Response:
                         "num_predict": 512,  # Limit output to save time/memory
                     }
                 },
-                timeout=45
+                timeout=120
             )
             response.raise_for_status()
             
