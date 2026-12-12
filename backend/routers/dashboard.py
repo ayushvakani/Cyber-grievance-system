@@ -120,8 +120,7 @@ def get_recent_complaints(
     """
     Day 87: Returns the most recent complaints, supporting semantic search and filters.
     """
-    # Only display complaints that have finished processing (exclude pending)
-    db_query = db.query(Complaint).filter(Complaint.status != "pending")
+    db_query = db.query(Complaint)
 
     # 1. Semantic Search via ChromaDB
     if query:

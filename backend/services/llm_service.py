@@ -26,13 +26,15 @@ class MistralService:
         self.model = model
         self.fast_model = fast_model
         self.api_url = f"{self.base_url}/api/generate"
+        self._session = requests.Session()
+        self._session.trust_env = False
 
     def _check_connection(self) -> bool:
         """Ping Ollama to verify the service is reachable."""
         try:
-            resp = requests.get(f"{self.base_url}/api/tags", timeout=5)
+            resp = self._session.get(f"{self.base_url}/api/tags", timeout=5)
             return resp.status_code == 200
-        except requests.exceptions.ConnectionError:
+        except requests.exceptions.RequestException:
             logger.error("[MistralService] Ollama is not running on %s", self.base_url)
             return False
 
@@ -43,10 +45,16 @@ class MistralService:
         return f"""
 Analyze this cybercrime complaint. Return ONLY a JSON object. No other text.
 
-Categories: UPI Fraud, Phishing, OTP Scam, Ransomware, Identity Theft, Cyber Stalking, Defamation, Hacking, Cyber Bullying, Other
+Categories: UPI Fraud, Phishing, OTP Scam, Financial Fraud, Ransomware, Identity Theft, Cyber Stalking, Defamation, Hacking, Cyber Bullying, Other
+
+Severity Rules (pick the most accurate level):
+- Critical: Loss >= 1,00,000 INR (or crypto/BTC theft, remote access tool like AnyDesk/TeamViewer, ransomware encryption, or severe data breach)
+- High: Loss between 25,000 and 99,999 INR, or bank/UPI account drained
+- Medium: Loss between 5,000 and 24,999 INR, social media account hacked, or malicious link clicked without confirmed loss
+- Low: Attempted scam/phishing with no money lost, or minor loss under 5,000 INR
 
 Legal Reference:
-- UPI Fraud/Phishing: ["Section 66D IT Act"]
+- UPI Fraud/Phishing/Financial Fraud: ["Section 66D IT Act"]
 - Stalking: ["Section 354D IPC"]
 - Hacking: ["Section 66 IT Act"]
 - Identity Theft: ["Section 66C IT Act"]
@@ -55,7 +63,7 @@ Legal Reference:
 
 Schema:
 {{
-  "crime_type": "string (from list above)",
+  "crime_type": "ONE single category name from the list above",
   "severity": "Low/Medium/High/Critical",
   "severity_reason": "1-sentence",
   "confidence": 0.0-1.0,
@@ -73,17 +81,129 @@ Complaint: "{complaint_text}"
 Response:
 """
 
-    def _parse_response(self, raw_text: str) -> dict:
-        """
-        Extracts and parses JSON from the model's response.
-        Handles markdown blocks and malformed text.
-        """
-        # Default fallback structure
-        fallback = {
-            "crime_type": "Other",
-            "severity": "Low",
-            "severity_reason": "Failed to parse AI response.",
-            "confidence": 0.1,
+    def _normalize_crime_type(self, value, complaint_text: str = "") -> str:
+        """Normalize crime_type into a clean, concise category string."""
+        parts = []
+        if isinstance(value, list):
+            parts = [str(v).strip() for v in value if str(v).strip()]
+        elif isinstance(value, str):
+            s = value.strip()
+            if s.startswith("[") and s.endswith("]"):
+                try:
+                    parsed = json.loads(s)
+                    if isinstance(parsed, list):
+                        parts = [str(v).strip() for v in parsed if str(v).strip()]
+                except Exception:
+                    parts = [p.strip().strip('"').strip("'") for p in s[1:-1].split(",") if p.strip()]
+            elif s.startswith("{") and s.endswith("}"):
+                parts = [p.strip().strip('"').strip("'") for p in s[1:-1].split(",") if p.strip()]
+            else:
+                parts = [p.strip() for p in s.split(",") if p.strip()]
+
+        specific = [p for p in parts if p.lower() != "other"]
+        if specific:
+            parts = specific
+
+        if len(parts) > 3 and complaint_text:
+            return self._heuristic_classify(complaint_text)["crime_type"]
+        if len(parts) > 2:
+            parts = parts[:2]
+
+        result = ", ".join(parts) if parts else "Other"
+        if result == "Other" and complaint_text:
+            heuristic = self._heuristic_classify(complaint_text)["crime_type"]
+            if heuristic != "Other":
+                return heuristic
+        return result
+
+    def _extract_inr_amount(self, complaint_text: str, entities: dict) -> float:
+        """Best-effort extraction of lost INR amount from entities or text."""
+        amt = (entities or {}).get("amount_lost")
+        if isinstance(amt, (int, float)) and amt > 0:
+            return float(amt)
+        if isinstance(amt, str):
+            digits = re.sub(r"[^\d.]", "", amt)
+            if digits:
+                try:
+                    return float(digits)
+                except ValueError:
+                    pass
+        t = complaint_text or ""
+        matches = re.findall(r"(?:rs\.?|inr|₹)\s*([\d,]+(?:\.\d+)?)|([\d,]+(?:\.\d+)?)\s*(?:inr|rupees)", t, flags=re.IGNORECASE)
+        vals = []
+        for g1, g2 in matches:
+            raw = (g1 or g2).replace(",", "")
+            try:
+                vals.append(float(raw))
+            except ValueError:
+                pass
+        return max(vals) if vals else 0.0
+
+    def _calibrate_severity(self, llm_severity: str, complaint_text: str, entities: dict) -> str:
+        """Calibrate severity so small/attempted cases aren't all marked High and huge/remote-access thefts are Critical."""
+        t = (complaint_text or "").lower()
+        amt = self._extract_inr_amount(complaint_text, entities)
+        has_crypto_theft = bool(re.search(r"\b\d+(?:\.\d+)?\s*(?:btc|eth|bitcoin)\b", t)) or "bc1q" in t
+        has_remote_takeover = any(k in t for k in ("anydesk", "teamviewer", "zeus trojan", "ransomware", "encrypted"))
+        no_loss_attempt = any(k in t for k in ("didn't click", "did not click", "not click", "never shared", "asked me to")) and amt == 0
+
+        if amt >= 100000 or (has_crypto_theft and ("transfer" in t or "stolen" in t)) or has_remote_takeover:
+            return "Critical"
+        if amt >= 25000:
+            return "High"
+        if 5000 <= amt < 25000:
+            return "Medium"
+        if 0 < amt < 5000:
+            return "Low"
+
+        # No explicit INR amount detected
+        if any(k in t for k in ("changed my password", "account had been compromised", "unauthorized access", "strange transaction")):
+            return "Medium"
+        if no_loss_attempt or any(k in t for k in ("test", "link:", "yopmail", "asked me to transfer")):
+            return "Low" if "asked me to" in t or "didn't click" in t or "did not click" in t else "Medium"
+
+        s = (llm_severity or "").strip().capitalize()
+        return s if s in ("Low", "Medium", "High", "Critical") else "Medium"
+
+    def _heuristic_classify(self, complaint_text: str) -> dict:
+        """Deterministic keyword fallback when Ollama is unavailable or returns invalid JSON."""
+        t = (complaint_text or "").lower()
+        if any(k in t for k in ("telegram", "stock signals", "trading app", "part-time job", "investment", "task scam")):
+            crime_type = "Financial Fraud"
+            severity = "High"
+            sections = ["Section 66D IT Act"]
+        elif any(k in t for k in ("upi", "gpay", "phonepe", "paytm", "otp", "kyc", "bank officer", "fraud department", "debited")):
+            crime_type = "UPI/OTP Scam" if any(k in t for k in ("upi", "otp", "gpay", "phonepe", "paytm")) else "Phishing/Fraud"
+            severity = "High"
+            sections = ["Section 66D IT Act"]
+        elif any(k in t for k in ("phishing", "fake link", "recovery@", "yopmail", "login page")):
+            crime_type = "Phishing/Fraud"
+            severity = "High"
+            sections = ["Section 66D IT Act"]
+        elif any(k in t for k in ("ransomware", "loud alarm", "locked", "encrypted", "hacked", "tech support", "malware", "virus")):
+            crime_type = "Ransomware/Hacking"
+            severity = "Critical" if "ransom" in t or "encrypt" in t else "High"
+            sections = ["Section 66 IT Act"]
+        elif any(k in t for k in ("impersonat", "fake profile", "identity", "aadhaar", "pan card", "stolen photo")):
+            crime_type = "Identity Theft"
+            severity = "High"
+            sections = ["Section 66C IT Act"]
+        elif any(k in t for k in ("bully", "harass", "abusive", "stalk", "threat", "blackmail")):
+            crime_type = "Cyberbullying"
+            severity = "Medium"
+            sections = ["Section 67 IT Act"]
+        else:
+            crime_type = "Other"
+            severity = "Low"
+            sections = []
+
+        severity = self._calibrate_severity(severity, complaint_text, {})
+
+        return {
+            "crime_type": crime_type,
+            "severity": severity,
+            "severity_reason": "Classified via keyword fallback while AI model response was unavailable.",
+            "confidence": 0.45 if crime_type != "Other" else 0.2,
             "entities": {
                 "phone_numbers": [],
                 "upi_ids": [],
@@ -95,34 +215,51 @@ Response:
                 "amount_lost": None,
                 "suspect_name": None,
                 "platform": None,
-                "location": None
+                "location": None,
             },
-            "summary": "The automated analysis encountered an issue with the AI response.",
-            "recommended_sections": []
+            "summary": (complaint_text or "").strip()[:220] or "No complaint description provided.",
+            "recommended_sections": sections,
         }
 
+    def _parse_response(self, raw_text: str, complaint_text: str = "") -> dict:
+        """
+        Extracts and parses JSON from the model's response.
+        Handles <think> blocks, markdown code fences, and malformed text.
+        """
         if not raw_text:
-            return fallback
+            return self._heuristic_classify(complaint_text)
 
         try:
-            # 1. Try to find JSON block if wrapped in markdown
-            if "```json" in raw_text:
-                raw_text = raw_text.split("```json")[1].split("```")[0].strip()
-            elif "```" in raw_text:
-                raw_text = raw_text.split("```")[1].split("```")[0].strip()
+            cleaned = re.sub(r"<think>[\s\S]*?</think>", "", raw_text, flags=re.IGNORECASE).strip()
 
-            # 2. Parse the JSON
-            parsed = json.loads(raw_text)
-            
-            # 3. Simple validation (ensure it's a dict and has key fields)
+            if "```json" in cleaned:
+                cleaned = cleaned.split("```json", 1)[1].split("```", 1)[0].strip()
+            elif "```" in cleaned:
+                cleaned = cleaned.split("```", 1)[1].split("```", 1)[0].strip()
+
+            start = cleaned.find("{")
+            end = cleaned.rfind("}")
+            if start != -1 and end != -1 and end > start:
+                cleaned = cleaned[start : end + 1]
+
+            parsed = json.loads(cleaned)
+
             if isinstance(parsed, dict) and "crime_type" in parsed:
+                parsed["crime_type"] = self._normalize_crime_type(parsed.get("crime_type"), complaint_text)
+                if not isinstance(parsed.get("entities"), dict):
+                    parsed["entities"] = {}
+                parsed["severity"] = self._calibrate_severity(
+                    parsed.get("severity"), complaint_text, parsed.get("entities", {})
+                )
+                if not isinstance(parsed.get("recommended_sections"), list):
+                    parsed["recommended_sections"] = []
                 return parsed
-            
-            return fallback
+
+            return self._heuristic_classify(complaint_text)
 
         except (json.JSONDecodeError, IndexError, KeyError) as e:
             logger.error("[MistralService] JSON Parsing failed: %s", e)
-            return fallback
+            return self._heuristic_classify(complaint_text)
 
     def validate_entities(self, text: str, entities: dict) -> dict:
         """
@@ -190,47 +327,53 @@ Response:
 
         return entities
 
+    def _call_ollama_analyze(self, model_name: str, prompt: str) -> str:
+        payload = {
+            "model": model_name,
+            "prompt": prompt,
+            "stream": False,
+            "format": "json",
+            "options": {
+                "temperature": 0.0,
+                "num_predict": 768,
+            },
+        }
+        if "qwen3" in (model_name or "").lower():
+            payload["think"] = False
+
+        response = self._session.post(self.api_url, json=payload, timeout=120)
+        response.raise_for_status()
+        return response.json().get("response", "")
+
     def analyze_complaint(self, complaint_text: str) -> dict:
         """
-        Sends prompt to Mistral with a retry mechanism for stability.
+        Sends prompt to Ollama LLM with automatic fallback to fast_model and heuristic classifier.
         Primary entry point. Calls Ollama, extracts JSON.
         """
         if not complaint_text.strip():
             logger.warning("[MistralService] Empty complaint text.")
-            return self._parse_response("")
+            return self._parse_response("", complaint_text)
 
-        # Optional: check connection first to avoid hanging if Ollama is dead
         if not self._check_connection():
-            logger.warning("[MistralService] Connection check failed. Proceeding anyway (might timeout).")
+            logger.warning("[MistralService] Connection check failed. Using heuristic fallback.")
+            return self._heuristic_classify(complaint_text)
 
         prompt = self._build_prompt(complaint_text)
-        
-        try:
-            logger.info("[MistralService] Sending request to Ollama...")
-            response = requests.post(
-                self.api_url,
-                json={
-                    "model": self.model,
-                    "prompt": prompt,
-                    "stream": False,
-                    "options": {
-                        "temperature": 0.0,
-                        "num_predict": 512,  # Limit output to save time/memory
-                    }
-                },
-                timeout=120
-            )
-            response.raise_for_status()
-            
-            data = response.json()
-            raw_response = data.get("response", "")
-            logger.debug("[MistralService] Raw response: %s", raw_response)
-            
-            return self._parse_response(raw_response)
-            
-        except requests.exceptions.RequestException as e:
-            logger.error(f"[MistralService] API call failed: {e}")
-            return self._parse_response("")
+        models_to_try = [self.model]
+        if self.fast_model and self.fast_model != self.model:
+            models_to_try.append(self.fast_model)
+
+        for m in models_to_try:
+            try:
+                logger.info("[MistralService] Sending request to Ollama (%s)...", m)
+                raw_response = self._call_ollama_analyze(m, prompt)
+                parsed = self._parse_response(raw_response, complaint_text)
+                if parsed.get("severity_reason") != "Classified via keyword fallback while AI model response was unavailable.":
+                    return parsed
+            except requests.exceptions.RequestException as e:
+                logger.error(f"[MistralService] API call failed for {m}: {e}")
+
+        return self._heuristic_classify(complaint_text)
             
     def generate_reply_draft(self, complaint_text: str, citizen_name: str) -> str:
         """
@@ -247,7 +390,7 @@ Complaint Context: "{complaint_text[:400]}"
 
 Email Body:"""
         try:
-            response = requests.post(
+            response = self._session.post(
                 self.api_url,
                 json={
                     "model": self.fast_model,
@@ -285,7 +428,7 @@ Complaint Context: "{complaint_text[:400]}"
 Draft Note:
 """
         try:
-            response = requests.post(
+            response = self._session.post(
                 self.api_url,
                 json={
                     "model": self.fast_model,

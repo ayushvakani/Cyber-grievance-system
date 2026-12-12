@@ -96,7 +96,8 @@ class ProcessingPipeline:
                 logger.warning(f"[Pipeline] OSINT enrichment skipped (non-fatal): {osint_err}")
 
             # 4. Update Complaint Table
-            complaint.crime_type = ai_data.get('crime_type')
+            raw_crime = ai_data.get('crime_type')
+            complaint.crime_type = self.llm._normalize_crime_type(raw_crime, text)
             complaint.severity = ai_data.get('severity')
             complaint.severity_reason = ai_data.get('severity_reason')
             complaint.confidence = ai_data.get('confidence')

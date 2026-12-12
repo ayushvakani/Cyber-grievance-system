@@ -22,6 +22,8 @@ class CorrectiveRAGService:
         self.llm_service = MistralService()
         self.api_url = f"{OLLAMA_BASE_URL}/api/generate"
         self.model = "qwen2.5-coder:7b"
+        self._session = requests.Session()
+        self._session.trust_env = False
 
     # ─────────────────────────────────────────────────────────────────────────
     # Internal helpers
@@ -29,7 +31,7 @@ class CorrectiveRAGService:
 
     def _call_llm(self, prompt: str) -> str:
         try:
-            response = requests.post(
+            response = self._session.post(
                 self.api_url,
                 json={
                     "model": self.model,
@@ -37,7 +39,7 @@ class CorrectiveRAGService:
                     "stream": False,
                     "options": {"temperature": 0.0, "num_predict": 256},  # cap token output
                 },
-                timeout=45,
+                timeout=180,
             )
             response.raise_for_status()
             return response.json().get("response", "").strip()
@@ -350,7 +352,7 @@ class CorrectiveRAGService:
         )
 
         try:
-            response = requests.post(
+            response = self._session.post(
                 self.api_url,
                 json={
                     "model": self.model,
@@ -360,7 +362,7 @@ class CorrectiveRAGService:
                     "options": {"temperature": 0.0, "num_predict": 512},
                 },
                 stream=True,
-                timeout=45,
+                timeout=180,
             )
             response.raise_for_status()
             

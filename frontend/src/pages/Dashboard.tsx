@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { RefreshCw } from "lucide-react";
 import { Card } from "../components/ui/Card";
 import CrimeBarChart from "../components/ui/CrimeBarChart";
 import ComplaintTable from "../components/ui/ComplaintTable";
@@ -55,11 +56,22 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-[29px] font-semibold text-[#172B44] m-0">Dashboard</h1>
-        <small className="text-sm text-[#526477]">
-          Complaint workload and analysis
-        </small>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[29px] font-semibold text-[#172B44] m-0">Dashboard</h1>
+          <small className="text-sm text-[#526477]">
+            Complaint workload and analysis
+          </small>
+        </div>
+        <button
+          type="button"
+          onClick={loadData}
+          disabled={loading}
+          className="cpg-outline min-h-[40px] py-1.5 px-4 text-sm"
+        >
+          <RefreshCw size={15} className={loading ? "animate-spin" : ""} aria-hidden="true" />
+          <span>Refresh</span>
+        </button>
       </div>
 
       {error && (
