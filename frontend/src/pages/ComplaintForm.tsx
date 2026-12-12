@@ -1,6 +1,6 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { ArrowLeft, Upload, Shield, AlertTriangle, CheckCircle } from "lucide-react";
+import { ArrowRight, Upload, Copy, Check } from "lucide-react";
 
 const BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
@@ -8,10 +8,21 @@ export default function ComplaintForm() {
   const [loading, setLoading] = useState(false);
   const [successId, setSuccessId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const todayStr = new Date().toLocaleDateString("sv-SE");
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -38,168 +49,256 @@ export default function ComplaintForm() {
       setSuccessId(data.complaint_id);
       formRef.current.reset();
       setFileName(null);
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        setPreviewUrl(null);
+      }
     } catch (err: any) {
-      setError(err.message || "An unexpected error occurred");
+      setError(err.message || "An unexpected error occurred while submitting.");
     } finally {
       setLoading(false);
     }
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      setFileName(e.target.files[0].name);
-    } else {
+    setFileError(null);
+    const file = e.target.files?.[0];
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
+    }
+
+    if (!file) {
       setFileName(null);
+      return;
+    }
+
+    const validTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      setFileError("Unsupported file format. Please upload a JPG, PNG, or WebP image.");
+      e.target.value = "";
+      setFileName(null);
+      return;
+    }
+
+    setFileName(file.name);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const handleCopyId = async () => {
+    if (!successId) return;
+    try {
+      await navigator.clipboard.writeText(successId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Fallback prompt if clipboard API is unavailable
+      window.prompt("Copy your tracking ID:", successId);
     }
   };
 
-  // Input class for consistency
-  const inputClass = "w-full bg-void border border-border-inactive rounded px-3 py-2.5 text-text-high placeholder-text-ghost outline-none focus:border-primary focus:shadow-glow-cyan transition-all text-sm";
-
   if (successId) {
     return (
-      <div className="max-w-2xl mx-auto py-12 px-6">
-        <div className="bg-surface-1 border border-border-inactive rounded p-8 text-center">
-          <div className="mx-auto w-16 h-16 bg-threat-resolved/10 text-threat-resolved rounded-full flex items-center justify-center mb-6 border border-threat-resolved/30">
-            <CheckCircle size={32} />
-          </div>
-          <h2 className="text-2xl font-bold text-text-high mb-2">Complaint Submitted Successfully</h2>
-          <p className="text-text-muted mb-6">
-            Your grievance has been securely recorded and is currently being processed by our AI systems.
-          </p>
-          <div className="bg-void border border-border-inactive rounded p-4 mb-8">
-            <p className="text-sm text-text-ghost mb-1 label-tactical">Your Tracking ID</p>
-            <p className="text-xl font-mono font-bold text-primary">{successId}</p>
-          </div>
-          <div className="flex justify-center gap-4">
-            <Link to="/" className="px-6 py-2 border border-border-structural rounded text-text-muted font-semibold hover:bg-surface-2 hover:text-text-high transition-colors">
-              Return Home
-            </Link>
+      <div className="w-[min(786px,90%)] mx-auto my-8 md:my-9 min-h-[60vh]">
+        <Link to="/" className="inline-block mb-6 text-sm text-[#205493] hover:underline">
+          ← Back to home
+        </Link>
+
+        <h1 className="text-[29px] font-semibold text-[#172B44] mb-3">
+          Complaint recorded
+        </h1>
+        <p className="text-[#526477] mb-5">
+          Keep this reference number to check the status of your complaint and read updates from the investigating officer.
+        </p>
+
+        <div className="cpg-notice rounded-md mb-6">
+          <small className="block text-[13px] text-[#526477] mb-1">
+            Complaint reference
+          </small>
+          <h2 className="text-[24px] font-mono font-semibold text-[#172B44] mb-3 break-all">
+            {successId}
+          </h2>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="cpg-pill cpg-pill-pending">Received</span>
             <button
-              onClick={() => setSuccessId(null)}
-              className="px-6 py-2 bg-primary hover:shadow-glow-cyan text-void rounded font-semibold transition-all"
+              type="button"
+              onClick={handleCopyId}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#205493] hover:underline"
             >
-              File Another Complaint
+              {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+              <span>{copied ? "Reference copied" : "Copy reference"}</span>
             </button>
           </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to={`/status?id=${encodeURIComponent(successId)}`} className="cpg-btn no-underline">
+            <span>Track complaint</span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSuccessId(null)}
+            className="cpg-outline"
+          >
+            File another complaint
+          </button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-6">
-      <Link to="/" className="inline-flex items-center gap-2 text-primary hover:text-primary-light font-medium mb-6 transition-colors">
-        <ArrowLeft size={16} /> Back to Home
+    <div className="w-[min(786px,90%)] mx-auto my-8 md:my-9 min-h-[60vh]">
+      <Link to="/" className="inline-block mb-6 text-sm text-[#205493] hover:underline">
+        ← Back to home
       </Link>
 
-      <div className="bg-surface-1 border border-border-inactive rounded overflow-hidden">
-        <div className="border-b border-border-inactive px-8 py-6">
-          <div className="flex items-center gap-3 mb-2">
-            <Shield className="text-threat-critical" size={24} />
-            <h1 className="text-2xl font-bold text-primary-light">File a Cyber Grievance</h1>
-          </div>
-          <p className="text-text-muted text-sm">
-            Provide as much detail as possible. If you have screenshots of fraudulent messages, UPI transfers, or fake emails, please upload them. Our OCR system will automatically extract text from the images.
-          </p>
-        </div>
+      <h1 className="text-[29px] font-semibold text-[#172B44] mb-2">
+        File a cybercrime complaint
+      </h1>
+      <p className="text-[#526477] mb-5">
+        Fields marked * are required. If you attach screenshots of fraudulent messages, UPI transfers, or emails, text will be extracted automatically.
+      </p>
 
-        <form ref={formRef} onSubmit={handleSubmit} className="p-8 space-y-6">
-          {error && (
-            <div className="bg-threat-critical/10 border border-threat-critical/30 text-threat-critical px-4 py-3 rounded flex items-start gap-2">
-              <AlertTriangle size={18} className="mt-0.5 shrink-0" />
-              <p className="text-sm">{error}</p>
-            </div>
-          )}
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <label className="block text-sm font-semibold text-text-high mb-1.5">Full Name *</label>
+      <form ref={formRef} onSubmit={handleSubmit} className="space-y-2">
+        {/* 1. Personal details */}
+        <section className="border-t border-[#DCE3EB] py-[22px] mt-4">
+          <h2 className="text-[21px] font-semibold text-[#172B44] mb-4">
+            1. Personal details
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-[18px]">
+            <label className="block font-semibold text-sm text-[#172B44] mb-3">
+              Full name *
               <input
                 name="citizen_name"
+                type="text"
                 required
                 placeholder="Enter your full name"
-                className={inputClass}
+                className="cpg-input mt-1.5"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-text-high mb-1.5">Phone Number *</label>
+            </label>
+            <label className="block font-semibold text-sm text-[#172B44] mb-3">
+              Phone number *
               <input
                 name="phone"
+                type="tel"
                 required
                 placeholder="+91-XXXXXXXXXX"
-                className={inputClass}
+                className="cpg-input mt-1.5"
               />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-text-high mb-1.5">City / Location *</label>
-              <input
-                name="location"
-                required
-                placeholder="e.g. Mumbai, Maharashtra"
-                className={inputClass}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-text-high mb-1.5">Date of Incident *</label>
-              <input
-                name="date_of_incident"
-                type="date"
-                required
-                className={inputClass}
-              />
-            </div>
+            </label>
           </div>
+          <label className="block font-semibold text-sm text-[#172B44] mb-1">
+            City or location *
+            <input
+              name="location"
+              type="text"
+              required
+              placeholder="e.g. Mumbai, Maharashtra"
+              className="cpg-input mt-1.5"
+            />
+          </label>
+        </section>
 
-          <div>
-            <label className="block text-sm font-semibold text-text-high mb-1.5">Complaint Description</label>
+        {/* 2. Incident details */}
+        <section className="border-t border-[#DCE3EB] py-[22px]">
+          <h2 className="text-[21px] font-semibold text-[#172B44] mb-4">
+            2. Incident details
+          </h2>
+          <label className="block font-semibold text-sm text-[#172B44] mb-4 max-w-xs">
+            Date of incident *
+            <input
+              name="date_of_incident"
+              type="date"
+              required
+              max={todayStr}
+              className="cpg-input mt-1.5"
+            />
+          </label>
+          <label className="block font-semibold text-sm text-[#172B44] mb-1">
+            Complaint description
             <textarea
               name="complaint_text"
-              placeholder="Describe the incident in detail..."
-              className={`${inputClass} min-h-[120px] resize-y`}
+              placeholder="Describe what happened. Include any relevant transaction references, UPI IDs, URLs, or phone numbers."
+              className="cpg-input mt-1.5 min-h-[124px] resize-y"
             />
-          </div>
+          </label>
+        </section>
 
-          <div>
-            <label className="block text-sm font-semibold text-text-high mb-1.5">Evidence (Screenshot / Image)</label>
-            <div
-              className="border-2 border-dashed border-border-structural rounded bg-void p-6 flex flex-col items-center justify-center cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Upload size={24} className="text-text-ghost mb-2" />
-              <p className="text-sm text-text-muted font-medium">
-                {fileName ? fileName : "Click to upload an image"}
-              </p>
-              <p className="text-xs text-text-ghost mt-1">Supports JPG, PNG, WEBP</p>
-              <input
-                type="file"
-                name="complaint_image"
-                ref={fileInputRef}
-                className="hidden"
-                accept=".jpg,.jpeg,.png,.webp"
-                onChange={handleFileChange}
+        {/* 3. Supporting evidence */}
+        <section className="border-t border-[#DCE3EB] py-[22px]">
+          <h2 className="text-[21px] font-semibold text-[#172B44] mb-4">
+            3. Supporting evidence
+          </h2>
+          <label className="block font-semibold text-sm text-[#172B44] mb-2">
+            <span className="inline-flex items-center gap-2">
+              <Upload size={17} aria-hidden="true" className="text-[#205493]" />
+              <span>Attach a screenshot or image</span>
+            </span>
+            <input
+              type="file"
+              name="complaint_image"
+              ref={fileInputRef}
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              onChange={handleFileChange}
+              className="cpg-input mt-1.5 file:mr-3 file:py-1 file:px-3 file:rounded file:border file:border-[#97AFC4] file:bg-[#F3F7FC] file:text-[#205493] file:font-semibold file:text-sm"
+            />
+          </label>
+          <small className="block text-[13px] text-[#526477]">
+            Supports JPG, PNG, or WebP. Text in uploaded images is extracted via OCR.
+          </small>
+
+          {fileError && (
+            <p role="alert" className="mt-2 text-sm font-medium text-[#9A312B] bg-[#FCE9E6] px-3 py-2 rounded">
+              {fileError}
+            </p>
+          )}
+
+          {previewUrl && (
+            <div className="mt-3 p-3 border border-[#DCE3EB] rounded bg-[#F8FAFC]">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <span className="text-sm font-medium text-[#263749] truncate">
+                  {fileName}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (fileInputRef.current) fileInputRef.current.value = "";
+                    setFileName(null);
+                    URL.revokeObjectURL(previewUrl);
+                    setPreviewUrl(null);
+                  }}
+                  className="text-xs font-semibold text-[#9A312B] hover:underline"
+                >
+                  Remove
+                </button>
+              </div>
+              <img
+                src={previewUrl}
+                alt="Attached evidence preview"
+                className="max-h-60 rounded border border-[#DCE3EB] object-contain bg-white"
               />
             </div>
-          </div>
+          )}
+        </section>
 
-          <div className="pt-4 border-t border-border-inactive flex justify-end">
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-primary hover:shadow-glow-cyan text-void font-semibold px-8 py-2.5 rounded transition-all flex items-center gap-2 disabled:opacity-50"
+        {/* Submission action & inline error */}
+        <div className="pt-2 space-y-3">
+          {error && (
+            <div
+              role="alert"
+              className="text-sm font-medium text-[#9A312B] bg-[#FCE9E6] border border-[#9A312B]/25 px-4 py-3 rounded"
             >
-              {loading ? (
-                <>
-                  <span className="animate-spin h-4 w-4 border-2 border-void border-t-transparent rounded-full" />
-                  Submitting...
-                </>
-              ) : (
-                "Submit Complaint"
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
+              {error}
+            </div>
+          )}
+          <button type="submit" disabled={loading} className="cpg-btn">
+            <span>{loading ? "Submitting..." : "Submit complaint"}</span>
+            {!loading && <ArrowRight size={18} aria-hidden="true" />}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

@@ -1,65 +1,179 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, ShieldAlert } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { api, RecentComplaint } from "../services/api";
-import ComplaintTable from "../components/ui/ComplaintTable";
+import Badge, { severityVariant, statusVariant } from "../components/ui/Badge";
 import InsightsPanel from "../components/ui/InsightsPanel";
+import ReplyModal from "../components/ui/ReplyModal";
 
 export default function AnomalyAlerts() {
   const [anomalies, setAnomalies] = useState<RecentComplaint[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedInsightsId, setSelectedInsightsId] = useState<string | null>(null);
+  const [replyTarget, setReplyTarget] = useState<RecentComplaint | null>(null);
+  const navigate = useNavigate();
+
+  const loadAlerts = () => {
+    setLoading(true);
+    setError(null);
+    api
+      .getAnomalies()
+      .then(setAnomalies)
+      .catch((e) => setError(e.message || "Failed to load alerts"))
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
-    api.getAnomalies()
-      .then(setAnomalies)
-      .catch(e => setError(e.message))
-      .finally(() => setLoading(false));
+    loadAlerts();
   }, []);
 
+  const flagReason = (c: RecentComplaint) => {
+    if (c.severity?.toLowerCase() === "critical") return "Critical severity";
+    return "Low confidence / anomaly";
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="bg-threat-critical/5 border border-threat-critical/30 rounded p-5 flex gap-4 items-start shadow-[0_0_15px_rgba(183,32,46,0.1)]">
-        <div className="bg-threat-critical/20 p-2.5 rounded border border-threat-critical/50 text-threat-critical shadow-glow-red">
-          <ShieldAlert size={24} />
-        </div>
-        <div>
-          <h1 className="text-xl font-bold text-threat-critical tracking-wide">Anomaly Alerts (INCORRECT CRAG Path)</h1>
-          <p className="text-sm font-mono text-text-muted mt-2 max-w-3xl leading-relaxed">
-            These complaints triggered the fallback anomaly pipeline due to extremely low confidence scores against existing knowledge bases, or were flagged as <span className="text-threat-critical font-bold">Critical</span> severity. Review them carefully to identify emerging threat vectors.
-          </p>
-        </div>
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-[29px] font-semibold text-[#172B44] m-0">
+          Alerts requiring review
+        </h1>
+        <small className="text-sm text-[#526477]">
+          Critical cases and low-confidence assessments flagged for officer review
+        </small>
       </div>
 
-      {/* Content */}
-      <div className="bg-surface-1 border border-border-inactive shadow-sm rounded overflow-hidden">
-        <div className="p-4 border-b border-border-inactive flex items-center justify-between bg-void">
-          <h2 className="label-tactical text-text-high flex items-center gap-2">
-            <AlertTriangle size={16} className="text-threat-critical" />
-            Flagged Complaints
-          </h2>
-          {!loading && <span className="text-[10px] font-mono font-bold uppercase tracking-widest bg-surface-2 text-text-muted px-2.5 py-1 rounded border border-border-inactive">{anomalies.length} found</span>}
+      <div className="cpg-notice text-sm">
+        These complaints triggered the anomaly fallback path due to low confidence against existing knowledge bases or were classified as <strong>Critical</strong> severity.
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="text-sm font-medium text-[#9A312B] bg-[#FCE9E6] border border-[#9A312B]/25 px-4 py-3 rounded"
+        >
+          Failed to load alerts: {error}
         </div>
-        <div className="p-0">
-          {error ? (
-            <div className="p-4 flex gap-2 font-mono text-threat-critical text-sm bg-void">
-              <AlertTriangle size={16} /> Failed to load alerts: {error}
+      )}
+
+      {!error && (
+        <div>
+          <div className="mb-2 text-sm font-semibold text-[#172B44]">
+            {loading ? "Loading flagged complaints..." : `${anomalies.length} flagged complaint${anomalies.length !== 1 ? "s" : ""}`}
+          </div>
+
+          {loading ? (
+            <div className="space-y-2.5">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-10 bg-[#EDF4F7] rounded animate-pulse" />
+              ))}
+            </div>
+          ) : anomalies.length === 0 ? (
+            <div className="cpg-box text-center text-sm text-[#526477] py-8">
+              No flagged complaints at this time.
             </div>
           ) : (
-            <ComplaintTable 
-              complaints={anomalies} 
-              loading={loading} 
-              onInsights={setSelectedInsightsId} 
-            />
+            <div className="cpg-table-wrap">
+              <table className="cpg-table">
+                <thead>
+                  <tr>
+                    <th>Reference</th>
+                    <th>Citizen</th>
+                    <th>Crime type</th>
+                    <th>Severity</th>
+                    <th>Status</th>
+                    <th>Reason</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {anomalies.map((c) => (
+                    <tr
+                      key={c.complaint_id}
+                      onClick={() => navigate(`/admin/complaints/${c.complaint_id}`)}
+                      className="cursor-pointer"
+                    >
+                      <td className="font-mono text-xs">
+                        <Link
+                          to={`/admin/complaints/${c.complaint_id}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="font-semibold text-[#205493] hover:underline"
+                          title={c.complaint_id}
+                        >
+                          {c.complaint_id.length > 16
+                            ? `${c.complaint_id.slice(0, 12)}…`
+                            : c.complaint_id}
+                        </Link>
+                      </td>
+                      <td className="font-medium text-[#172B44]">
+                        {c.citizen_name || "—"}
+                      </td>
+                      <td>{c.crime_type || "—"}</td>
+                      <td>
+                        {c.severity ? (
+                          <Badge label={c.severity} variant={severityVariant(c.severity)} />
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td>
+                        {c.status ? (
+                          <Badge label={c.status} variant={statusVariant(c.status)} />
+                        ) : (
+                          "—"
+                        )}
+                      </td>
+                      <td>
+                        <span className="inline-block text-xs font-medium bg-[#FFF1D6] text-[#88520E] px-2 py-0.5 rounded-[4px]">
+                          {flagReason(c)}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedInsightsId(c.complaint_id);
+                            }}
+                            className="text-sm font-semibold text-[#164E82] hover:underline"
+                          >
+                            Insights
+                          </button>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setReplyTarget(c);
+                            }}
+                            className="text-sm font-semibold text-[#164E82] hover:underline"
+                          >
+                            Reply
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
-      </div>
+      )}
 
       <InsightsPanel
         complaintId={selectedInsightsId}
         onClose={() => setSelectedInsightsId(null)}
       />
+
+      {replyTarget && (
+        <ReplyModal
+          complaintId={replyTarget.complaint_id}
+          previousReply={replyTarget.reply_text}
+          onClose={() => setReplyTarget(null)}
+          onSuccess={loadAlerts}
+        />
+      )}
     </div>
   );
 }

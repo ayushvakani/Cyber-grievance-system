@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { FileText, ShieldAlert, CheckCircle, Network, AlertTriangle, Search, Filter } from "lucide-react";
-import { StatCard, Card } from "../components/ui/Card";
+import { Card } from "../components/ui/Card";
 import CrimeBarChart from "../components/ui/CrimeBarChart";
 import ComplaintTable from "../components/ui/ComplaintTable";
 import InsightsPanel from "../components/ui/InsightsPanel";
@@ -21,19 +20,23 @@ export default function Dashboard() {
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setError(null);
     try {
       const [statsData, recentData] = await Promise.all([
         api.getDashboardStats(),
-        api.getRecentComplaints({
-          query: appliedSearch,
-          crime_type: filterCrime,
-          severity: filterSeverity
-        }, 50),
+        api.getRecentComplaints(
+          {
+            query: appliedSearch,
+            crime_type: filterCrime,
+            severity: filterSeverity,
+          },
+          50
+        ),
       ]);
       setStats(statsData);
       setRecent(recentData);
     } catch (e: any) {
-      setError(e.message);
+      setError(e.message || "Unable to load dashboard data.");
     } finally {
       setLoading(false);
     }
@@ -43,89 +46,106 @@ export default function Dashboard() {
     loadData();
   }, [loadData]);
 
+  const handleClearFilters = () => {
+    setSearchQuery("");
+    setAppliedSearch("");
+    setFilterCrime("All");
+    setFilterSeverity("All");
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Page title */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-text-high">Dashboard Overview</h1>
-          <p className="text-sm text-text-muted mt-0.5">
-            Real-time complaint intelligence — AI-powered analysis
-          </p>
-        </div>
-        {error && (
-          <div className="flex items-center gap-2 text-sm text-threat-critical bg-threat-critical/10 border border-threat-critical/30 px-3 py-2 rounded font-mono">
-            <AlertTriangle size={15} />
-            Backend offline — showing cached data
-          </div>
-        )}
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-[29px] font-semibold text-[#172B44] m-0">Dashboard</h1>
+        <small className="text-sm text-[#526477]">
+          Complaint workload and analysis
+        </small>
       </div>
 
-      {/* Bar Chart + Severity Breakdown row */}
-      <div className="grid grid-cols-3 gap-4">
-        <Card title="Complaints by Crime Type" className="col-span-2">
+      {error && (
+        <div
+          role="alert"
+          className="text-sm font-medium text-[#9A312B] bg-[#FCE9E6] border border-[#9A312B]/25 px-4 py-3 rounded"
+        >
+          Backend unavailable — {error}
+        </div>
+      )}
+
+      {/* Workload charts (3fr 2fr on desktop) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-[18px]">
+        <Card title="Complaints by crime type">
           <CrimeBarChart data={stats?.crime_distribution ?? []} />
         </Card>
-        <Card title="Severity Breakdown">
-          <div className="space-y-3">
+
+        <Card title="Severity breakdown">
+          <div className="space-y-3.5">
             {(stats?.severity_distribution ?? []).map((item) => {
               const total = stats?.total_complaints || 1;
               const pct = Math.round((item.count / total) * 100);
               const barColor =
-                item.severity === "Critical" ? "bg-threat-critical"
-                : item.severity === "High" ? "bg-threat-high"
-                : item.severity === "Medium" ? "bg-secondary"
-                : "bg-threat-resolved";
+                item.severity === "Critical"
+                  ? "#AD413B"
+                  : item.severity === "High"
+                  ? "#BB722E"
+                  : item.severity === "Medium"
+                  ? "#497FAE"
+                  : item.severity === "Low"
+                  ? "#268073"
+                  : "#8091A1";
               return (
-                <div key={item.severity}>
-                  <div className="flex justify-between text-xs mb-1">
-                    <span className="font-medium text-text-high">{item.severity}</span>
-                    <span className="text-text-ghost font-mono tabular-nums">{item.count}</span>
+                <div key={item.severity} className="flex items-center gap-3 text-[15px]">
+                  <span className="w-[34%] text-[#263749] truncate">
+                    {item.severity}
+                  </span>
+                  <div className="flex-1 bg-[#EDF2F5] rounded-[2px] h-3 overflow-hidden">
+                    <div
+                      className="h-3 rounded-[2px] transition-all duration-300"
+                      style={{ width: `${pct}%`, backgroundColor: barColor }}
+                    />
                   </div>
-                  <div className="w-full bg-surface-2 rounded-full h-1.5">
-                    <div className={`${barColor} h-1.5 rounded-full transition-all duration-500`} style={{ width: `${pct}%` }} />
-                  </div>
+                  <b className="w-8 text-right font-semibold text-[#172B44] tabular-nums">
+                    {item.count}
+                  </b>
                 </div>
               );
             })}
             {(stats?.severity_distribution ?? []).length === 0 && !loading && (
-              <p className="text-sm text-text-ghost text-center py-4 font-mono">No data yet.</p>
+              <p className="text-sm text-[#526477] text-center py-6 m-0">
+                No severity data available.
+              </p>
             )}
-            {loading && [...Array(4)].map((_, i) => (
-              <div key={i} className="h-6 bg-surface-2 rounded animate-pulse" />
-            ))}
+            {loading &&
+              [...Array(4)].map((_, i) => (
+                <div key={i} className="h-5 bg-[#EDF4F7] rounded animate-pulse" />
+              ))}
           </div>
         </Card>
       </div>
 
-      {/* Search + Filter Bar */}
-      <div className="bg-surface-1 border border-border-inactive rounded p-3 flex items-center gap-4">
-        <div className="flex items-center gap-2 text-text-muted font-medium text-sm border-r border-border-inactive pr-4">
-          <Filter size={16} /> <span className="label-tactical">Filters</span>
-        </div>
-
-        <div className="flex-1 flex items-center gap-2 bg-void border border-border-inactive rounded px-3 py-1.5 focus-within:border-primary focus-within:shadow-glow-cyan transition-all">
-          <Search size={16} className="text-text-ghost" />
-          <input
-            type="text"
-            placeholder="Semantic search (e.g. 'OTP stolen from bank account')"
-            className="bg-transparent border-none outline-none text-sm w-full text-text-high placeholder-text-ghost font-mono"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                setAppliedSearch(searchQuery);
-              }
-            }}
-          />
-        </div>
+      {/* Filter Bar */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          setAppliedSearch(searchQuery);
+        }}
+        className="bg-white border border-[#DCE3EB] rounded-md p-[15px] flex flex-wrap items-center gap-2.5"
+      >
+        <input
+          type="text"
+          aria-label="Semantic search complaints"
+          placeholder="Semantic search (e.g. 'OTP stolen from bank account')"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="cpg-input flex-1 min-w-[210px] py-2 text-[15px]"
+        />
 
         <select
-          className="text-sm border border-border-inactive bg-surface-2 text-text-high rounded px-3 py-1.5 outline-none focus:border-primary"
+          aria-label="Filter by crime type"
           value={filterCrime}
           onChange={(e) => setFilterCrime(e.target.value)}
+          className="cpg-input w-auto py-2 text-[15px]"
         >
-          <option value="All">All Crimes</option>
+          <option value="All">All crimes</option>
           <option value="Financial Fraud">Financial Fraud</option>
           <option value="Phishing/Fraud">Phishing/Fraud</option>
           <option value="Ransomware/Hacking">Ransomware/Hacking</option>
@@ -135,35 +155,39 @@ export default function Dashboard() {
         </select>
 
         <select
-          className="text-sm border border-border-inactive bg-surface-2 text-text-high rounded px-3 py-1.5 outline-none focus:border-primary"
+          aria-label="Filter by severity"
           value={filterSeverity}
           onChange={(e) => setFilterSeverity(e.target.value)}
+          className="cpg-input w-auto py-2 text-[15px]"
         >
-          <option value="All">All Severities</option>
+          <option value="All">All severities</option>
           <option value="Critical">Critical</option>
           <option value="High">High</option>
           <option value="Medium">Medium</option>
           <option value="Low">Low</option>
         </select>
 
-        <button
-          onClick={() => setAppliedSearch(searchQuery)}
-          className="bg-primary hover:shadow-glow-cyan text-void text-sm font-semibold px-4 py-1.5 rounded transition-all duration-150"
-        >
+        <button type="submit" className="cpg-btn min-h-[40px] py-1.5 px-4 text-[15px]">
           Search
         </button>
-      </div>
+        <button
+          type="button"
+          onClick={handleClearFilters}
+          className="cpg-outline min-h-[40px] py-1.5 px-4 text-[15px]"
+        >
+          Clear filters
+        </button>
+      </form>
 
-      {/* Paginated Complaint Table */}
-      <Card title={`All Complaints ${recent.length ? `(${recent.length})` : ''}`}>
-        <ComplaintTable
-          complaints={recent}
-          loading={loading}
-          onInsights={(id) => setSelectedId(id)}
-        />
-      </Card>
+      {/* Complaints Table */}
+      <ComplaintTable
+        complaints={recent}
+        loading={loading}
+        onInsights={(id) => setSelectedId(id)}
+        onRefresh={loadData}
+      />
 
-      {/* Insights Side Panel */}
+      {/* Insights Side Drawer */}
       <InsightsPanel
         complaintId={selectedId}
         onClose={() => setSelectedId(null)}

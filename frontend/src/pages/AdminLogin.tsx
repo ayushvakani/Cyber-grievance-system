@@ -1,132 +1,114 @@
-import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { Shield, Lock, User, ArrowRight } from 'lucide-react';
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { ArrowRight } from "lucide-react";
+
+const BASE_URL = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
 export default function AdminLogin() {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setIsLoading(true);
 
     try {
-      const response = await fetch('http://localhost:8000/api/auth/login', {
-        method: 'POST',
+      const response = await fetch(`${BASE_URL}/api/auth/login`, {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ username, password }),
       });
 
       if (!response.ok) {
-        throw new Error('Invalid credentials');
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.detail || "Invalid credentials");
       }
 
       const data = await response.json();
       login(data.token);
-      navigate('/admin/dashboard');
+      navigate("/admin/dashboard");
     } catch (err: any) {
-      setError(err.message || 'Login failed. Please try again.');
+      setError(err.message || "Login failed. Please try again.");
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-void flex flex-col justify-center py-12 sm:px-6 lg:px-8 selection:bg-primary/20 selection:text-primary-light">
-      {/* Decorative background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[20%] left-[30%] w-[40%] h-[40%] rounded-full bg-primary/5 blur-3xl" />
-      </div>
+    <div className="w-[min(552px,90%)] mx-auto my-8 md:my-9 min-h-[60vh]">
+      <Link to="/" className="inline-block mb-6 text-sm text-[#205493] hover:underline">
+        ← Back to home
+      </Link>
 
-      <div className="relative sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="flex justify-center">
-          <div className="w-16 h-16 bg-primary/10 border border-primary/30 rounded-lg flex items-center justify-center shadow-glow-cyan">
-            <Shield className="w-10 h-10 text-primary" />
-          </div>
+      <h1 className="text-[29px] font-semibold text-[#172B44] mb-2">
+        Officer sign in
+      </h1>
+      <p className="text-[#526477] mb-6">
+        Sign in to the investigation workspace.
+      </p>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <label className="block font-semibold text-sm text-[#172B44]">
+          Username
+          <input
+            name="username"
+            type="text"
+            autoComplete="username"
+            required
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="cpg-input mt-1.5"
+          />
+        </label>
+
+        <label className="block font-semibold text-sm text-[#172B44]">
+          Password
+          <input
+            name="password"
+            type={showPassword ? "text" : "password"}
+            autoComplete="current-password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="cpg-input mt-1.5"
+          />
+        </label>
+
+        <label className="inline-flex items-center gap-2 text-sm font-medium text-[#263749] cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={showPassword}
+            onChange={(e) => setShowPassword(e.target.checked)}
+            className="w-4 h-4 accent-[#205493]"
+          />
+          <span>Show password</span>
+        </label>
+
+        {error && (
+          <p role="alert" className="text-sm font-medium text-[#9A312B] bg-[#FCE9E6] px-3 py-2.5 rounded">
+            {error}
+          </p>
+        )}
+
+        <div className="pt-1 flex flex-wrap items-center gap-4">
+          <button type="submit" disabled={isLoading} className="cpg-btn">
+            <span>{isLoading ? "Signing in..." : "Sign in"}</span>
+            {!isLoading && <ArrowRight size={18} aria-hidden="true" />}
+          </button>
+          <Link to="/" className="text-sm font-medium text-[#205493] hover:underline">
+            Return to public portal
+          </Link>
         </div>
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-text-high tracking-tight">
-          Restricted Access
-        </h2>
-        <p className="mt-2 text-center text-sm text-text-muted">
-          Authorized government personnel only
-        </p>
-      </div>
-
-      <div className="relative mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-surface-1 py-8 px-4 sm:rounded-lg sm:px-10 border border-border-inactive">
-          <form className="space-y-6" onSubmit={handleSubmit}>
-            <div>
-              <label className="block text-sm font-medium text-text-muted mb-1">Username</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <User className="h-5 w-5 text-text-ghost" />
-                </div>
-                <input
-                  type="text"
-                  required
-                  className="appearance-none block w-full pl-10 px-3 py-3 bg-void border border-border-inactive rounded text-text-high placeholder-text-ghost focus:outline-none focus:border-primary focus:shadow-glow-cyan sm:text-sm transition-all font-mono"
-                  placeholder="Enter your username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-text-muted mb-1">Password</label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <Lock className="h-5 w-5 text-text-ghost" />
-                </div>
-                <input
-                  type="password"
-                  required
-                  className="appearance-none block w-full pl-10 px-3 py-3 bg-void border border-border-inactive rounded text-text-high placeholder-text-ghost focus:outline-none focus:border-primary focus:shadow-glow-cyan sm:text-sm transition-all font-mono"
-                  placeholder="Enter your password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </div>
-            </div>
-
-            {error && (
-              <div className="rounded bg-threat-critical/10 p-4 border border-threat-critical/30">
-                <p className="text-sm font-medium text-threat-critical">{error}</p>
-              </div>
-            )}
-
-            <div>
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="group w-full flex justify-center items-center gap-2 py-3 px-4 rounded text-sm font-semibold text-void bg-primary hover:shadow-glow-cyan focus:outline-none transition-all disabled:opacity-70 disabled:cursor-not-allowed"
-              >
-                {isLoading ? 'Authenticating...' : 'Secure Login'}
-                {!isLoading && <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />}
-              </button>
-            </div>
-          </form>
-
-          <div className="mt-6 border-t border-border-inactive pt-6">
-            <div className="text-center">
-              <button
-                onClick={() => navigate('/')}
-                className="text-sm font-medium text-primary hover:text-primary-light transition-colors"
-              >
-                Return to Public Portal
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      </form>
     </div>
   );
 }

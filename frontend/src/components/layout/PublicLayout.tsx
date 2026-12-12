@@ -7,9 +7,9 @@ interface PublicLayoutProps {
 
 export default function PublicLayout({ children }: PublicLayoutProps) {
   return (
-    <div className="flex flex-col min-h-screen bg-void">
+    <div className="flex flex-col min-h-screen bg-white text-[#263749]">
       <GovHeader />
-      <main className="flex-1 overflow-auto bg-void">
+      <main className="flex-1 bg-white">
         {children}
       </main>
     </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Play, Activity, Database, Network, BrainCircuit, CheckCircle2, ChevronDown, ChevronUp, ShieldAlert } from "lucide-react";
+import { Play, ChevronDown, ChevronUp } from "lucide-react";
 import { api } from "../services/api";
 
 export default function PipelineDemo() {
@@ -8,124 +8,138 @@ export default function PipelineDemo() {
   );
   const [running, setRunning] = useState(false);
   const [steps, setSteps] = useState<any[]>([]);
+  const [totalStages, setTotalStages] = useState<number | null>(null);
   const [demoId, setDemoId] = useState<string | null>(null);
   const [expandedStep, setExpandedStep] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const runPipeline = async () => {
     if (!text.trim()) return;
     setRunning(true);
     setSteps([]);
+    setTotalStages(null);
     setDemoId(null);
     setExpandedStep(null);
-    
+    setError(null);
+
     try {
-      // Create a dummy timeline array that we will fill up over time to simulate a live process
       const res = await api.simulatePipeline(text);
-      setDemoId(res.demo_id);
-      
-      // Simulate live streaming by sequentially revealing the steps
-      for (let i = 0; i < res.steps.length; i++) {
-        await new Promise((r) => setTimeout(r, 1200)); // fake delay between steps for presentation
-        setSteps((prev) => [...prev, res.steps[i]]);
+      setDemoId(res.demo_id || null);
+      const allSteps = Array.isArray(res.steps) ? res.steps : [];
+      setTotalStages(allSteps.length);
+
+      for (let i = 0; i < allSteps.length; i++) {
+        await new Promise((r) => setTimeout(r, 400));
+        setSteps((prev) => [...prev, allSteps[i]]);
       }
-    } catch (e) {
-      alert("Pipeline simulation failed.");
+    } catch (e: any) {
+      setError(e.message || "Pipeline simulation failed. Please check that the backend is running.");
     } finally {
       setRunning(false);
     }
   };
 
-  const getStepIcon = (idx: number) => {
-    switch (idx) {
-      case 0: return <BrainCircuit size={16} className="text-purple-400" />;
-      case 1: return <Network size={16} className="text-blue-400" />;
-      case 2: return <Database size={16} className="text-amber-400" />;
-      case 3: return <Activity size={16} className="text-orange-400" />;
-      case 4: return <ShieldAlert size={16} className="text-threat-critical" />;
-      case 5: return <CheckCircle2 size={16} className="text-threat-resolved" />;
-      default: return <Activity size={16} className="text-primary" />;
-    }
-  };
-
   return (
-    <div className="space-y-6 max-w-5xl">
-      <div className="bg-surface-1 p-6 rounded border border-border-inactive shadow-sm">
-        <h1 className="text-xl font-bold text-text-high flex items-center gap-2">
-          <Activity size={24} className="text-primary" /> RAG Pipeline Simulator
+    <div className="space-y-5 max-w-4xl">
+      <div>
+        <h1 className="text-[29px] font-semibold text-[#172B44] m-0">
+          AI pipeline simulator
         </h1>
-        <p className="text-sm font-mono text-text-muted mt-2">
-          Interactive demo showing the internal 7-step architecture of the cyber grievance pipeline.
-        </p>
+        <small className="text-sm text-[#526477]">
+          Interactive simulation of the complaint analysis pipeline
+        </small>
       </div>
 
-      <div className="bg-surface-1 p-6 rounded border border-border-inactive shadow-sm space-y-4">
-        <label className="block text-xs font-mono font-bold text-text-ghost uppercase tracking-wider">Input Complaint</label>
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          disabled={running}
-          className="w-full bg-void border border-border-inactive rounded p-4 text-sm font-mono text-text-high focus:border-primary focus:shadow-glow-cyan outline-none min-h-[100px] transition-all"
-          placeholder="Paste a complaint here..."
-        />
-        
+      <div className="cpg-box space-y-4">
+        <p className="text-sm text-[#526477] m-0">
+          Run a simulated execution trace on sample or custom complaint text to inspect each stage output and timing.
+        </p>
+
+        <label className="block font-semibold text-sm text-[#172B44]">
+          Complaint text
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            disabled={running}
+            placeholder="Paste a complaint description here..."
+            className="cpg-input mt-1.5 min-h-[110px] resize-y"
+          />
+        </label>
+
+        {error && (
+          <p role="alert" className="text-sm font-medium text-[#9A312B] bg-[#FCE9E6] px-3 py-2.5 rounded m-0">
+            {error}
+          </p>
+        )}
+
         <button
+          type="button"
           onClick={runPipeline}
-          disabled={running}
-          className="bg-primary hover:shadow-glow-cyan text-void text-sm font-bold uppercase tracking-wider px-6 py-3 rounded flex items-center gap-2 transition-all disabled:opacity-50"
+          disabled={running || !text.trim()}
+          className="cpg-btn"
         >
-          {running ? (
-            <span className="animate-spin h-4 w-4 border-2 border-void border-t-transparent rounded-full" />
-          ) : (
-            <Play size={16} className="fill-current" />
-          )}
-          {running ? "Processing Pipeline..." : "Run AI Pipeline"}
+          <Play size={16} aria-hidden="true" />
+          <span>{running ? "Running simulation..." : "Run simulation"}</span>
         </button>
       </div>
 
-      {/* Execution Timeline */}
       {(steps.length > 0 || running) && (
-        <div className="bg-surface-2 p-6 rounded border border-border-inactive shadow-sm">
-          <h2 className="label-tactical text-text-high mb-6 flex items-center justify-between">
-            <span>Execution Trace {demoId && <span className="text-xs text-primary ml-2 font-mono">({demoId})</span>}</span>
-            {running && <span className="text-xs text-primary animate-pulse font-mono flex items-center gap-2"><Activity size={12}/> Running...</span>}
-          </h2>
-
-          <div className="space-y-4">
-            {steps.map((s, idx) => (
-              <div key={idx} className="bg-surface-1 border border-border-inactive rounded shadow-sm overflow-hidden">
-                <div 
-                  className="px-5 py-3 bg-void border-b border-border-inactive flex items-center justify-between cursor-pointer hover:bg-surface-2 transition-colors"
-                  onClick={() => setExpandedStep(expandedStep === idx ? null : idx)}
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="bg-surface-2 p-2 rounded shadow-sm border border-border-inactive">
-                      {getStepIcon(idx)}
-                    </div>
-                    <div>
-                      <p className="text-sm font-bold text-text-high font-mono tracking-tight">
-                        <span className="text-text-ghost mr-2">[{s.step}/6]</span> 
-                        {s.name}
-                      </p>
-                      <p className="text-xs text-text-muted font-mono mt-0.5">Completed in <span className="text-primary">{s.time}s</span></p>
-                    </div>
-                  </div>
-                  {expandedStep === idx ? <ChevronUp size={18} className="text-text-ghost"/> : <ChevronDown size={18} className="text-text-ghost"/>}
-                </div>
-                
-                {expandedStep === idx && (
-                  <div className="p-5 bg-[#0d1117] overflow-x-auto text-xs text-[#0eebe3] font-mono border-t border-border-inactive shadow-inner">
-                    <pre>{JSON.stringify(s.data, null, 2)}</pre>
-                  </div>
-                )}
-              </div>
-            ))}
-
-            {running && steps.length < 6 && (
-              <div className="flex items-center gap-4 p-5 bg-surface-1 border border-dashed border-border-inactive rounded opacity-70">
-                <div className="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full shadow-glow-cyan" />
-                <span className="text-sm font-mono font-semibold text-text-ghost uppercase tracking-widest">Executing step {steps.length + 1}...</span>
-              </div>
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[19px] font-semibold text-[#172B44] m-0">
+              Execution trace
+              {demoId && (
+                <span className="ml-2 text-xs font-mono font-normal text-[#526477]">
+                  ({demoId})
+                </span>
+              )}
+            </h2>
+            {running && (
+              <span className="text-xs font-medium text-[#205493]">
+                Processing stage {steps.length + 1}
+                {totalStages ? ` of ${totalStages}` : ""}...
+              </span>
             )}
+          </div>
+
+          <div className="space-y-2.5">
+            {steps.map((s, idx) => {
+              const isOpen = expandedStep === idx;
+              const stageTotal = totalStages || steps.length;
+              return (
+                <div
+                  key={idx}
+                  className="bg-white border border-[#DCE3EB] rounded-md overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExpandedStep(isOpen ? null : idx)}
+                    className="w-full px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-[#F8FAFC]"
+                    aria-expanded={isOpen}
+                  >
+                    <div className="min-w-0">
+                      <span className="font-semibold text-[#172B44] text-[15px]">
+                        {s.step ?? idx + 1}/{stageTotal}. {s.name}
+                      </span>
+                      <span className="ml-2 text-xs font-medium text-[#166048] bg-[#E3F3ED] px-2 py-0.5 rounded-[4px]">
+                        Completed in {s.time}s
+                      </span>
+                    </div>
+                    {isOpen ? (
+                      <ChevronUp size={18} className="text-[#526477] flex-shrink-0" />
+                    ) : (
+                      <ChevronDown size={18} className="text-[#526477] flex-shrink-0" />
+                    )}
+                  </button>
+
+                  {isOpen && (
+                    <div className="px-5 py-4 bg-[#F8FAFC] border-t border-[#DCE3EB] overflow-x-auto text-xs font-mono text-[#263749]">
+                      <pre className="m-0">{JSON.stringify(s.data, null, 2)}</pre>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

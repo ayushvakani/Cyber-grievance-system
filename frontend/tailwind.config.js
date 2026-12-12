@@ -6,71 +6,80 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // === Void Canvas & Surface Tiers ===
-        'void':         '#0B0F17',
-        'surface-1':    '#111827',
-        'surface-2':    '#1E293B',
-        'surface-overlay': '#334155',
+        // === Reference Light Palette ===
+        'page-bg':          '#FFFFFF',
+        'hero-bg':          '#EDF4F7',
+        'hero-border':      '#D8E4E9',
+        'strip-bg':         '#F3F7FC',
+        'sidebar-bg':       '#F8FAFC',
+        'workspace-bg':     '#F9FBFD',
+        'steps-bg':         '#F4F8FC',
+        'steps-border':     '#D7E4EE',
+        'footer-bg':        '#F6F9FC',
+        'heading':          '#172B44',
+        'body-text':        '#263749',
+        'secondary-text':   '#526477',
+        'brand-ink':        '#17365D',
+        'primary':          '#205493',
+        'primary-dark':     '#144B84',
+        'primary-hover':    '#10375C',
+        'border-line':      '#DCE3EB',
+        'input-border':     '#9EB1C1',
+        'sidebar-active':   '#EAF2FC',
+        'sidebar-text':     '#3A5268',
+        'sidebar-active-text': '#123E69',
+        'checklist-icon':   '#226966',
+        'checklist-bg':     '#EDF5F5',
+        'nav-underline':    '#C77818',
+        'focus-ring':       '#C67521',
+        'success-text':     '#166048',
+        'success-bg':       '#E3F3ED',
+        'pending-text':     '#88520E',
+        'pending-bg':       '#FFF1D6',
+        'error-text':       '#9A312B',
+        'error-bg':         '#FCE9E6',
+        'info-pill-bg':     '#E9EFF6',
+        'info-pill-text':   '#234E79',
 
-        // === Borders ===
-        'border-inactive':   '#1E293B',
-        'border-structural': '#334155',
-
-        // === Threat Severity Matrix ===
-        'threat-critical': '#EF4444',
-        'threat-high':     '#F59E0B',
-        'threat-info':     '#06B6D4',
-        'threat-resolved': '#10B981',
-
-        // === Primary Accent (Cyan) ===
-        'primary':       '#06B6D4',
-        'primary-light': '#4CD7F6',
-
-        // === Secondary (Blue) ===
-        'secondary':     '#3B82F6',
-        'secondary-container': '#0566D9',
-
-        // === Tertiary (Green) ===
-        'tertiary':      '#10B981',
-
-        // === Typography Neutrals ===
-        'text-high':  '#F8FAFC',
-        'text-muted': '#94A3B8',
-        'text-ghost': '#64748B',
-
-        // === Legacy (kept for backward compat during migration) ===
-        'gov-primary': '#b7202e',
-        'gov-header':  '#c8303f',
-        'gov-bg':      '#0B0F17',   // remapped to void
-        'gov-success': '#10B981',
-        'gov-blue':    '#3B82F6',
-        'gov-alert':   '#EF4444',
-        'gov-teal':    '#06B6D4',
+        // === Compatibility aliases mapped to bright light tokens ===
+        'void':              '#FFFFFF',
+        'surface-1':         '#FFFFFF',
+        'surface-2':         '#F8FAFC',
+        'surface-overlay':   '#F3F7FC',
+        'border-inactive':   '#DCE3EB',
+        'border-structural': '#9EB1C1',
+        'threat-critical':   '#9A312B',
+        'threat-high':       '#88520E',
+        'threat-info':       '#205493',
+        'threat-resolved':   '#166048',
+        'primary-light':     '#172B44',
+        'secondary':         '#205493',
+        'secondary-container': '#144B84',
+        'tertiary':          '#166048',
+        'text-high':         '#172B44',
+        'text-muted':        '#526477',
+        'text-ghost':        '#526477',
+        'gov-primary':       '#205493',
+        'gov-header':        '#17365D',
+        'gov-bg':            '#FFFFFF',
+        'gov-success':       '#166048',
+        'gov-blue':          '#205493',
+        'gov-alert':         '#9A312B',
+        'gov-teal':          '#226966',
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        mono: ['JetBrains Mono', 'monospace'],
+        sans: ['"Source Sans 3"', 'Arial', 'sans-serif'],
+        serif: ['Georgia', 'serif'],
+        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
       },
       borderRadius: {
-        'sm':  '0.125rem',
-        DEFAULT: '0.25rem',
-        'md':  '0.375rem',
-        'lg':  '0.5rem',
-        'xl':  '0.75rem',
-      },
-      boxShadow: {
-        'glow-cyan': '0 0 12px rgba(6, 182, 212, 0.25)',
-        'glow-red':  '0 0 16px rgba(239, 68, 68, 0.3)',
-        'gov-hover': '0 0 10px rgba(6, 182, 212, 0.5)',
-      },
-      spacing: {
-        'xs': '0.25rem',
-        'sm-space': '0.5rem',
-        'md-space': '0.75rem',
-        'lg-space': '1rem',
-        'xl-space': '1.5rem',
+        'sm':  '4px',
+        DEFAULT: '5px',
+        'md':  '6px',
+        'lg':  '7px',
+        'xl':  '9px',
       },
     },
   },
   plugins: [],
-}
+};

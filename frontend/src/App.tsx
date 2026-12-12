@@ -27,7 +27,7 @@ function App() {
           <Route path="/status" element={<PublicLayout><CheckStatus /></PublicLayout>} />
           
           {/* Admin Login */}
-          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/login" element={<PublicLayout><AdminLogin /></PublicLayout>} />
           
           {/* Admin Routes (Protected) */}
           <Route path="/admin/*" element={

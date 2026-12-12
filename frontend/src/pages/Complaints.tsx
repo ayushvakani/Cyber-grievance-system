@@ -1,16 +1,8 @@
 import { useEffect, useState, useCallback } from "react";
-import { useNavigate } from "react-router-dom";
-import {
-  Search,
-  Filter,
-  FileText,
-  ChevronLeft,
-  ChevronRight,
-  AlertTriangle,
-  RefreshCw,
-} from "lucide-react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { RefreshCw } from "lucide-react";
 import { api, RecentComplaint, ComplaintFilters } from "../services/api";
-import Badge, { severityVariant } from "../components/ui/Badge";
+import Badge, { severityVariant, statusVariant } from "../components/ui/Badge";
 
 const PAGE_SIZE = 15;
 
@@ -26,29 +18,27 @@ const crimeTypes = [
 ];
 
 const severities = ["All", "Critical", "High", "Medium", "Low"];
-const statuses   = ["All", "pending", "in_review", "resolved"];
+const statuses = ["All", "pending", "in_review", "resolved"];
 
 function statusLabel(s: string) {
+  if (s === "All") return "All statuses";
   return s === "in_review" ? "In Review" : s.charAt(0).toUpperCase() + s.slice(1);
-}
-function statusColor(s: string) {
-  if (s === "resolved")  return "bg-threat-resolved/10 text-threat-resolved border border-threat-resolved/30";
-  if (s === "in_review") return "bg-primary/10 text-primary border border-primary/30";
-  return "bg-threat-high/10 text-threat-high border border-threat-high/30";
 }
 
 export default function Complaints() {
   const navigate = useNavigate();
-  const [complaints, setComplaints] = useState<RecentComplaint[]>([]);
-  const [loading, setLoading]       = useState(true);
-  const [error, setError]           = useState<string | null>(null);
-  const [page, setPage]             = useState(1);
+  const [searchParams] = useSearchParams();
+  const urlQuery = searchParams.get("query") || "";
 
-  // Filters
-  const [search,      setSearch]      = useState("");
+  const [complaints, setComplaints] = useState<RecentComplaint[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+
+  const [search, setSearch] = useState(urlQuery);
   const [crimeFilter, setCrimeFilter] = useState("All");
-  const [sevFilter,   setSevFilter]   = useState("All");
-  const [statFilter,  setStatFilter]  = useState("All");
+  const [sevFilter, setSevFilter] = useState("All");
+  const [statFilter, setStatFilter] = useState("All");
 
   const load = useCallback(async (filters: ComplaintFilters) => {
     setLoading(true);
@@ -58,220 +48,276 @@ export default function Complaints() {
       setComplaints(data);
       setPage(1);
     } catch (e: any) {
-      setError(e.message);
+      setError(e.message || "Could not load complaints.");
     } finally {
       setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    load({ query: search, crime_type: crimeFilter, severity: sevFilter });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    setSearch(urlQuery);
+    load({ query: urlQuery, crime_type: crimeFilter, severity: sevFilter });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlQuery]);
 
-  // Client-side status filter (not a query param yet)
-  const visible = statFilter === "All"
-    ? complaints
-    : complaints.filter((c) => c.status === statFilter);
+  const visible =
+    statFilter === "All"
+      ? complaints
+      : complaints.filter((c) => c.status === statFilter);
 
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
-  const pageData   = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pageData = visible.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  const handleSearch = () => {
+  const handleSearch = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     load({ query: search, crime_type: crimeFilter, severity: sevFilter });
   };
 
+  const handleClear = () => {
+    setSearch("");
+    setCrimeFilter("All");
+    setSevFilter("All");
+    setStatFilter("All");
+    load({ query: "", crime_type: "All", severity: "All" });
+  };
+
   return (
-    <div className="space-y-6">
-      {/* ── Header ── */}
-      <div className="flex items-center justify-between">
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-text-high tracking-tight">All Complaints</h1>
-          <p className="text-sm text-text-muted mt-0.5 font-mono">
-            Browse, search and filter all registered cyber-crime complaints
-          </p>
+          <h1 className="text-[29px] font-semibold text-[#172B44] m-0">
+            All complaints
+          </h1>
+          <small className="text-sm text-[#526477]">
+            Browse, search, and filter registered cybercrime complaints
+          </small>
         </div>
         <button
+          type="button"
           onClick={() => load({ query: search, crime_type: crimeFilter, severity: sevFilter })}
-          className="flex items-center gap-2 text-sm text-text-ghost hover:text-primary transition-colors"
+          className="cpg-outline min-h-[40px] py-1.5 px-4 text-sm"
         >
-          <RefreshCw size={14} /> <span className="uppercase tracking-wider text-xs font-semibold">Refresh</span>
+          <RefreshCw size={15} aria-hidden="true" />
+          <span>Refresh</span>
         </button>
       </div>
 
-      {/* ── Filter bar ── */}
-      <div className="bg-surface-1 border border-border-inactive rounded-lg p-3 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2 text-text-muted text-xs font-bold uppercase tracking-wider border-r border-border-inactive pr-3">
-          <Filter size={15} /> Filters
-        </div>
+      {/* Filter bar */}
+      <form
+        onSubmit={handleSearch}
+        className="bg-white border border-[#DCE3EB] rounded-md p-[15px] flex flex-wrap items-center gap-2.5"
+      >
+        <input
+          type="text"
+          aria-label="Search complaints"
+          placeholder="Semantic search by keyword, name, or reference"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="cpg-input flex-1 min-w-[210px] py-2 text-[15px]"
+        />
 
-        {/* Semantic search */}
-        <div className="flex-1 min-w-[220px] flex items-center gap-2 bg-void border border-border-inactive rounded px-3 py-2 focus-within:border-primary focus-within:shadow-glow-cyan transition-all">
-          <Search size={14} className="text-primary shrink-0" />
-          <input
-            type="text"
-            placeholder="Semantic search…"
-            className="bg-transparent border-none outline-none text-sm w-full text-text-high placeholder-text-ghost font-mono"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-          />
-        </div>
-
-        {/* Crime type */}
         <select
-          className="text-sm font-mono border border-border-inactive bg-void text-text-high rounded px-3 py-2 outline-none focus:border-primary focus:shadow-glow-cyan transition-all"
+          aria-label="Filter by crime type"
           value={crimeFilter}
           onChange={(e) => setCrimeFilter(e.target.value)}
+          className="cpg-input w-auto py-2 text-[15px]"
         >
-          {crimeTypes.map((t) => <option key={t}>{t}</option>)}
+          {crimeTypes.map((t) => (
+            <option key={t} value={t}>
+              {t === "All" ? "All crimes" : t}
+            </option>
+          ))}
         </select>
 
-        {/* Severity */}
         <select
-          className="text-sm font-mono border border-border-inactive bg-void text-text-high rounded px-3 py-2 outline-none focus:border-primary focus:shadow-glow-cyan transition-all"
+          aria-label="Filter by severity"
           value={sevFilter}
           onChange={(e) => setSevFilter(e.target.value)}
+          className="cpg-input w-auto py-2 text-[15px]"
         >
-          {severities.map((s) => <option key={s}>{s}</option>)}
+          {severities.map((s) => (
+            <option key={s} value={s}>
+              {s === "All" ? "All severities" : s}
+            </option>
+          ))}
         </select>
 
-        {/* Status (client-side) */}
         <select
-          className="text-sm font-mono border border-border-inactive bg-void text-text-high rounded px-3 py-2 outline-none focus:border-primary focus:shadow-glow-cyan transition-all"
+          aria-label="Filter by status"
           value={statFilter}
-          onChange={(e) => setStatFilter(e.target.value)}
+          onChange={(e) => {
+            setStatFilter(e.target.value);
+            setPage(1);
+          }}
+          className="cpg-input w-auto py-2 text-[15px]"
         >
-          {statuses.map((s) => <option key={s} value={s}>{statusLabel(s)}</option>)}
+          {statuses.map((s) => (
+            <option key={s} value={s}>
+              {statusLabel(s)}
+            </option>
+          ))}
         </select>
 
-        <button
-          onClick={handleSearch}
-          className="bg-primary hover:shadow-glow-cyan text-void text-sm font-semibold px-5 py-2 rounded transition-all tracking-wide uppercase"
-        >
+        <button type="submit" className="cpg-btn min-h-[40px] py-1.5 px-4 text-[15px]">
           Search
         </button>
-      </div>
+        <button
+          type="button"
+          onClick={handleClear}
+          className="cpg-outline min-h-[40px] py-1.5 px-4 text-[15px]"
+        >
+          Clear filters
+        </button>
+      </form>
 
-      {/* ── Error banner ── */}
+      {/* Error banner */}
       {error && (
-        <div className="flex items-center gap-2 text-sm text-threat-critical bg-threat-critical/10 border border-threat-critical/30 px-4 py-3 rounded-lg font-mono">
-          <AlertTriangle size={16} />
-          Backend offline — could not load complaints
+        <div
+          role="alert"
+          className="text-sm font-medium text-[#9A312B] bg-[#FCE9E6] border border-[#9A312B]/25 px-4 py-3 rounded"
+        >
+          Backend unavailable — {error}
         </div>
       )}
 
-      {/* ── Table ── */}
-      <div className="bg-surface-1 border border-border-inactive rounded-lg overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3 border-b border-border-inactive bg-void">
-          <span className="label-tactical text-text-ghost">
-            {loading ? "Loading…" : `${visible.length} complaint${visible.length !== 1 ? "s" : ""}`}
-          </span>
-          <span className="text-xs font-mono text-text-ghost">
-            Page {page} / {totalPages}
-          </span>
-        </div>
+      {/* Results count */}
+      <div className="flex items-center justify-between text-sm">
+        <span className="font-semibold text-[#172B44]">
+          {loading
+            ? "Loading complaints..."
+            : `${visible.length} complaint${visible.length !== 1 ? "s" : ""}`}
+        </span>
+        <span className="text-xs text-[#526477] tabular-nums">
+          Page {page} of {totalPages}
+        </span>
+      </div>
 
-        <table className="w-full text-sm">
+      {/* Table */}
+      <div className="cpg-table-wrap">
+        <table className="cpg-table">
           <thead>
-            <tr className="label-tactical text-text-ghost bg-void border-b border-border-inactive">
-              <th className="text-left px-5 py-3">ID</th>
-              <th className="text-left px-5 py-3">Citizen</th>
-              <th className="text-left px-5 py-3">Crime Type</th>
-              <th className="text-left px-5 py-3">Severity</th>
-              <th className="text-left px-5 py-3">Status</th>
-              <th className="text-left px-5 py-3">Summary</th>
-              <th className="text-left px-5 py-3">Date</th>
+            <tr>
+              <th>Reference</th>
+              <th>Citizen</th>
+              <th>Crime type</th>
+              <th>Severity</th>
+              <th>Status</th>
+              <th>Summary</th>
+              <th>Submitted</th>
             </tr>
           </thead>
           <tbody>
-            {/* Loading skeleton */}
-            {loading && [...Array(PAGE_SIZE)].map((_, i) => (
-              <tr key={i} className="border-b border-border-inactive last:border-0">
-                {[...Array(7)].map((_, j) => (
-                  <td key={j} className="px-5 py-3">
-                    <div className="h-3 bg-surface-2 rounded animate-pulse" />
-                  </td>
-                ))}
-              </tr>
-            ))}
+            {loading &&
+              [...Array(8)].map((_, i) => (
+                <tr key={i}>
+                  {[...Array(7)].map((__, j) => (
+                    <td key={j}>
+                      <div className="h-4 bg-[#EDF4F7] rounded animate-pulse" />
+                    </td>
+                  ))}
+                </tr>
+              ))}
 
-            {/* Empty state */}
             {!loading && pageData.length === 0 && (
               <tr>
-                <td colSpan={7} className="text-center py-20 text-text-ghost">
-                  <FileText size={36} className="mx-auto mb-3 opacity-30" />
-                  <p className="font-mono text-sm">No complaints match your filters.</p>
+                <td colSpan={7} className="text-center py-12 text-[#526477]">
+                  No complaints match your filters.
                 </td>
               </tr>
             )}
 
-            {/* Rows */}
-            {!loading && pageData.map((c, idx) => (
-              <tr
-                key={c.complaint_id}
-                onClick={() => navigate(`/admin/complaints/${c.complaint_id}`)}
-                className={`border-b border-border-inactive last:border-0 hover:bg-surface-2 cursor-pointer transition-colors group ${idx % 2 === 0 ? 'bg-transparent' : 'bg-void/30'}`}
-              >
-                <td className="px-5 py-3.5 font-mono text-xs text-text-ghost group-hover:text-primary transition-colors">
-                  {c.complaint_id.slice(0, 8)}…
-                </td>
-                <td className="px-5 py-3.5 font-medium text-text-high">{c.citizen_name || "—"}</td>
-                <td className="px-5 py-3.5 text-text-muted font-mono text-xs">{c.crime_type || "—"}</td>
-                <td className="px-5 py-3.5">
-                  <Badge label={c.severity || "—"} variant={severityVariant(c.severity)} dot />
-                </td>
-                <td className="px-5 py-3.5">
-                  <span className={`text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded ${statusColor(c.status)}`}>
-                    {statusLabel(c.status)}
-                  </span>
-                </td>
-                <td className="px-5 py-3.5 text-text-muted max-w-[260px] truncate font-mono text-xs">
-                  {c.summary || "—"}
-                </td>
-                <td className="px-5 py-3.5 text-text-ghost text-xs whitespace-nowrap font-mono">
-                  {c.created_at ? new Date(c.created_at).toLocaleDateString("en-IN") : "—"}
-                </td>
-              </tr>
-            ))}
+            {!loading &&
+              pageData.map((c) => (
+                <tr
+                  key={c.complaint_id}
+                  onClick={() => navigate(`/admin/complaints/${c.complaint_id}`)}
+                  className="cursor-pointer"
+                >
+                  <td className="font-mono text-xs">
+                    <Link
+                      to={`/admin/complaints/${c.complaint_id}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="font-semibold text-[#205493] hover:underline"
+                      title={c.complaint_id}
+                    >
+                      {c.complaint_id.length > 16
+                        ? `${c.complaint_id.slice(0, 12)}…`
+                        : c.complaint_id}
+                    </Link>
+                  </td>
+                  <td className="font-medium text-[#172B44]">
+                    {c.citizen_name || "—"}
+                  </td>
+                  <td>{c.crime_type || "—"}</td>
+                  <td>
+                    {c.severity ? (
+                      <Badge label={c.severity} variant={severityVariant(c.severity)} />
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td>
+                    {c.status ? (
+                      <Badge
+                        label={statusLabel(c.status)}
+                        variant={statusVariant(c.status)}
+                      />
+                    ) : (
+                      "—"
+                    )}
+                  </td>
+                  <td className="max-w-[260px] truncate text-[#526477]">
+                    {c.summary || "—"}
+                  </td>
+                  <td className="text-xs text-[#526477] tabular-nums">
+                    {c.created_at
+                      ? new Date(c.created_at).toLocaleDateString("en-IN")
+                      : "—"}
+                  </td>
+                </tr>
+              ))}
           </tbody>
         </table>
-
-        {/* ── Pagination ── */}
-        {!loading && visible.length > PAGE_SIZE && (
-          <div className="flex items-center justify-between px-5 py-3 border-t border-border-inactive bg-void">
-            <button
-              disabled={page <= 1}
-              onClick={() => setPage((p) => p - 1)}
-              className="flex items-center gap-1 text-sm text-text-ghost disabled:opacity-30 hover:text-primary transition-colors"
-            >
-              <ChevronLeft size={15} /> Previous
-            </button>
-            <div className="flex gap-1.5">
-              {[...Array(totalPages)].map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setPage(i + 1)}
-                  className={`w-8 h-8 text-xs rounded font-mono font-semibold transition-all ${
-                    page === i + 1
-                      ? "bg-primary text-void shadow-glow-cyan"
-                      : "bg-surface-2 text-text-muted hover:text-text-high hover:border-primary/50 border border-transparent"
-                  }`}
-                >
-                  {i + 1}
-                </button>
-              ))}
-            </div>
-            <button
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
-              className="flex items-center gap-1 text-sm text-text-ghost disabled:opacity-30 hover:text-primary transition-colors"
-            >
-              Next <ChevronRight size={15} />
-            </button>
-          </div>
-        )}
       </div>
+
+      {/* Pagination */}
+      {!loading && totalPages > 1 && (
+        <div className="flex items-center justify-between text-sm">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => p - 1)}
+            className="text-[#205493] font-semibold hover:underline disabled:opacity-40 disabled:no-underline"
+          >
+            ← Previous
+          </button>
+          <div className="flex gap-1.5">
+            {[...Array(totalPages)].map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setPage(i + 1)}
+                className={`w-8 h-8 text-xs rounded font-semibold tabular-nums border ${
+                  page === i + 1
+                    ? "bg-[#144B84] text-white border-[#205493]"
+                    : "bg-white text-[#263749] border-[#DCE3EB] hover:bg-[#F3F7FC]"
+                }`}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            disabled={page >= totalPages}
+            onClick={() => setPage((p) => p + 1)}
+            className="text-[#205493] font-semibold hover:underline disabled:opacity-40 disabled:no-underline"
+          >
+            Next →
+          </button>
+        </div>
+      )}
     </div>
   );
 }

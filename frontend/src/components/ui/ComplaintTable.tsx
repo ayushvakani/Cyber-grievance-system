@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Brain, MessageSquare } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import Badge, { severityVariant, statusVariant } from "./Badge";
 import { RecentComplaint } from "../../services/api";
 import ReplyModal from "./ReplyModal";
@@ -12,108 +11,133 @@ interface ComplaintTableProps {
   onRefresh?: () => void;
 }
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 8;
 
-export default function ComplaintTable({ complaints, loading, onInsights, onRefresh }: ComplaintTableProps) {
+export default function ComplaintTable({
+  complaints,
+  loading,
+  onInsights,
+  onRefresh,
+}: ComplaintTableProps) {
   const [page, setPage] = useState(0);
   const [replyId, setReplyId] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const safeComplaints = Array.isArray(complaints) ? complaints : [];
-  const totalPages = Math.ceil(safeComplaints.length / PAGE_SIZE);
-  const paged = safeComplaints.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+  const totalPages = Math.max(1, Math.ceil(safeComplaints.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages - 1);
+  const paged = safeComplaints.slice(
+    currentPage * PAGE_SIZE,
+    currentPage * PAGE_SIZE + PAGE_SIZE
+  );
 
   if (loading) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         {[...Array(5)].map((_, i) => (
-          <div key={i} className="h-10 bg-surface-2 rounded animate-pulse" />
+          <div key={i} className="h-10 bg-[#EDF4F7] rounded animate-pulse" />
         ))}
       </div>
     );
   }
 
   if (safeComplaints.length === 0) {
-    return <p className="text-sm text-text-ghost text-center py-8 font-mono">No complaints found.</p>;
+    return (
+      <div className="cpg-box text-center text-sm text-[#526477] py-8">
+        No matching complaints. Try clearing your filters.
+      </div>
+    );
   }
 
   return (
     <div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+      <div className="mb-2 text-sm font-semibold text-[#172B44]">
+        {safeComplaints.length} complaint{safeComplaints.length !== 1 ? "s" : ""}
+      </div>
+
+      <div className="cpg-table-wrap">
+        <table className="cpg-table">
           <thead>
-            <tr className="text-left border-b border-border-structural bg-void">
-              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">ID</th>
-              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Citizen</th>
-              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Crime Type</th>
-              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Severity</th>
-              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Status</th>
-              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Reply</th>
-              <th className="pb-2 pt-2 pr-3 label-tactical text-text-muted">Date</th>
-              <th className="pb-2 pt-2 label-tactical text-text-muted">Actions</th>
+            <tr>
+              <th>Reference</th>
+              <th>Citizen</th>
+              <th>Crime type</th>
+              <th>Severity</th>
+              <th>Status</th>
+              <th>Submitted</th>
+              <th>Reply</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {paged.map((c, idx) => (
+            {paged.map((c) => (
               <tr
                 key={c.complaint_id}
-                className={`border-b border-border-inactive hover:bg-surface-2 transition-colors duration-100 cursor-pointer ${
-                  idx % 2 === 0 ? 'bg-surface-1' : 'bg-[#0E1420]'
-                }`}
                 onClick={() => navigate(`/admin/complaints/${c.complaint_id}`)}
+                className="cursor-pointer"
               >
-                <td className="py-3 pr-3 font-mono text-xs text-primary">{c.complaint_id}</td>
-                <td className="py-3 pr-3 font-medium text-text-high max-w-[120px] truncate">{c.citizen_name}</td>
-                <td className="py-3 pr-3">
-                  {c.crime_type ? (
-                    <Badge label={c.crime_type} variant="info" />
-                  ) : <span className="text-text-ghost">—</span>}
+                <td className="font-mono text-xs">
+                  <Link
+                    to={`/admin/complaints/${c.complaint_id}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="font-semibold text-[#205493] hover:underline"
+                    title={c.complaint_id}
+                  >
+                    {c.complaint_id.length > 16
+                      ? `${c.complaint_id.slice(0, 12)}…`
+                      : c.complaint_id}
+                  </Link>
                 </td>
-                <td className="py-3 pr-3">
+                <td className="font-medium text-[#172B44] max-w-[160px] truncate">
+                  {c.citizen_name || "—"}
+                </td>
+                <td className="text-[#263749]">{c.crime_type || "—"}</td>
+                <td>
                   {c.severity ? (
-                    <Badge label={c.severity} variant={severityVariant(c.severity)} dot />
-                  ) : <span className="text-text-ghost">—</span>}
-                </td>
-                <td className="py-3 pr-3">
-                  {c.status ? (
-                    <Badge label={c.status} variant={statusVariant(c.status)} />
-                  ) : <span className="text-text-ghost">—</span>}
-                </td>
-                <td className="py-3 pr-3">
-                  {c.reply_text ? (
-                    <div
-                      className="text-xs text-text-muted max-w-[150px] truncate border-l-2 border-threat-resolved pl-2 bg-threat-resolved/5 py-1"
-                      title={c.reply_text}
-                    >
-                      {c.reply_text}
-                    </div>
+                    <Badge label={c.severity} variant={severityVariant(c.severity)} />
                   ) : (
-                    <span className="text-[10px] font-mono uppercase text-threat-critical/80 bg-threat-critical/10 px-2 py-0.5 rounded border border-threat-critical/20">Not sent</span>
+                    <span className="text-[#526477]">—</span>
                   )}
                 </td>
-                <td className="py-3 pr-3 text-xs text-text-ghost font-mono tabular-nums">
-                  {c.created_at ? new Date(c.created_at).toLocaleDateString("en-IN") : "—"}
+                <td>
+                  {c.status ? (
+                    <Badge label={c.status} variant={statusVariant(c.status)} />
+                  ) : (
+                    <span className="text-[#526477]">—</span>
+                  )}
                 </td>
-                <td className="py-3">
-                  <div className="flex items-center gap-2">
+                <td className="text-xs text-[#526477] tabular-nums">
+                  {c.created_at
+                    ? new Date(c.created_at).toLocaleDateString("en-IN")
+                    : "—"}
+                </td>
+                <td>
+                  {c.reply_text ? (
+                    <span className="text-xs font-semibold text-[#166048]">Sent</span>
+                  ) : (
+                    <span className="text-xs text-[#526477]">—</span>
+                  )}
+                </td>
+                <td>
+                  <div className="flex items-center gap-3">
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onInsights(c.complaint_id);
                       }}
-                      className="flex items-center gap-1 text-[11px] font-mono font-semibold text-primary bg-primary/10 hover:bg-primary hover:text-void px-2.5 py-1.5 rounded border border-primary/30 hover:shadow-glow-cyan transition-all duration-150"
+                      className="text-sm font-semibold text-[#164E82] hover:underline"
                     >
-                      <Brain size={12} />
                       Insights
                     </button>
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         setReplyId(c.complaint_id);
                       }}
-                      className="flex items-center gap-1 text-[11px] font-mono font-semibold text-text-muted bg-transparent hover:bg-surface-2 hover:text-text-high px-2.5 py-1.5 rounded border border-border-structural transition-all duration-150"
+                      className="text-sm font-semibold text-[#164E82] hover:underline"
                     >
-                      <MessageSquare size={12} />
                       Reply
                     </button>
                   </div>
@@ -124,31 +148,27 @@ export default function ComplaintTable({ complaints, loading, onInsights, onRefr
         </table>
       </div>
 
-      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between mt-4 pt-3 border-t border-border-inactive">
-          <span className="text-xs text-text-ghost font-mono tabular-nums">
-            Showing {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, safeComplaints.length)} of {safeComplaints.length}
+        <div className="flex items-center justify-between mt-3 text-sm">
+          <button
+            type="button"
+            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            disabled={currentPage === 0}
+            className="text-[#205493] font-semibold hover:underline disabled:opacity-40 disabled:no-underline"
+          >
+            ← Previous
+          </button>
+          <span className="text-xs text-[#526477] tabular-nums">
+            Page {currentPage + 1} of {totalPages}
           </span>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={() => setPage(p => Math.max(0, p - 1))}
-              disabled={page === 0}
-              className="p-1.5 rounded hover:bg-surface-2 disabled:opacity-30 transition-colors text-text-muted"
-            >
-              <ChevronLeft size={14} />
-            </button>
-            <span className="text-xs font-mono font-medium text-text-muted px-2 tabular-nums">
-              {page + 1} / {totalPages}
-            </span>
-            <button
-              onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
-              disabled={page === totalPages - 1}
-              className="p-1.5 rounded hover:bg-surface-2 disabled:opacity-30 transition-colors text-text-muted"
-            >
-              <ChevronRight size={14} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            disabled={currentPage >= totalPages - 1}
+            className="text-[#205493] font-semibold hover:underline disabled:opacity-40 disabled:no-underline"
+          >
+            Next →
+          </button>
         </div>
       )}
 

@@ -1,45 +1,22 @@
 import { useEffect, useState } from "react";
+import { ChevronDown, ChevronUp, RefreshCw } from "lucide-react";
 import {
-  ClipboardList,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  ChevronDown,
-  ChevronUp,
-  RefreshCw,
-  UserCheck,
-  Calendar,
-  TrendingUp,
-  FileWarning,
-} from "lucide-react";
-import { api, OfficerReport as OfficerReportData, OfficerReportEntry, WeeklyBreakdown } from "../services/api";
+  api,
+  OfficerReport as OfficerReportData,
+  OfficerReportEntry,
+  WeeklyBreakdown,
+} from "../services/api";
+import { StatCard } from "../components/ui/Card";
 
 const WEEK_OPTIONS = [2, 4, 8, 12];
 
 const SEVERITY_COLORS: Record<string, string> = {
-  Critical: "bg-threat-critical/10 text-threat-critical border-threat-critical/30",
-  High: "bg-threat-high/10 text-threat-high border-threat-high/30",
-  Medium: "bg-threat-medium/10 text-threat-medium border-threat-medium/30",
-  Low: "bg-threat-resolved/10 text-threat-resolved border-threat-resolved/30",
-  Unknown: "bg-surface-2 text-text-ghost border-border-inactive",
+  Critical: "bg-[#FCE9E6] text-[#9A312B]",
+  High: "bg-[#FFF1D6] text-[#88520E]",
+  Medium: "bg-[#E9EFF6] text-[#234E79]",
+  Low: "bg-[#E3F3ED] text-[#166048]",
+  Unknown: "bg-[#E9EFF6] text-[#526477]",
 };
-
-function StatPill({
-  label,
-  value,
-  color,
-}: {
-  label: string;
-  value: number;
-  color: string;
-}) {
-  return (
-    <div className={`flex flex-col items-center px-4 py-2 rounded border font-mono ${color}`}>
-      <span className="text-xl font-bold leading-none">{value}</span>
-      <span className="text-[10px] font-semibold mt-1 opacity-80 uppercase tracking-widest">{label}</span>
-    </div>
-  );
-}
 
 function WeekRow({ week }: { week: WeeklyBreakdown }) {
   const [expanded, setExpanded] = useState(false);
@@ -49,85 +26,78 @@ function WeekRow({ week }: { week: WeeklyBreakdown }) {
   const pendingPct = total ? Math.round((week.pending / total) * 100) : 0;
 
   return (
-    <div className="border border-border-inactive rounded bg-surface-1 overflow-hidden">
-      {/* Week header */}
-      <div className="flex items-center gap-3 px-4 py-3 bg-surface-2 hover:bg-void transition-colors cursor-default">
-        <Calendar size={14} className="text-primary flex-shrink-0" />
-        <span className="text-xs font-mono font-semibold text-text-high w-36 flex-shrink-0">
+    <div className="border border-[#DCE3EB] rounded bg-white overflow-hidden">
+      <div className="flex flex-wrap items-center gap-3 px-4 py-3 bg-[#F8FAFC]">
+        <span className="text-sm font-semibold text-[#172B44] w-36 flex-shrink-0">
           {week.week_label}
         </span>
 
-        {/* Progress bar */}
-        <div className="flex-1 h-2 rounded-full bg-void border border-border-inactive overflow-hidden flex">
+        <div className="flex-1 min-w-[120px] h-2.5 rounded-[2px] bg-[#EDF2F5] overflow-hidden flex">
           {solvedPct > 0 && (
             <div
-              className="h-full bg-threat-resolved transition-all"
+              className="h-full bg-[#268073]"
               style={{ width: `${solvedPct}%` }}
               title={`Solved: ${week.solved}`}
             />
           )}
           {processedPct > 0 && (
             <div
-              className="h-full bg-primary transition-all shadow-glow-cyan"
+              className="h-full bg-[#427CA9]"
               style={{ width: `${processedPct}%` }}
               title={`Processed: ${week.processed}`}
             />
           )}
           {pendingPct > 0 && (
             <div
-              className="h-full bg-threat-medium transition-all"
+              className="h-full bg-[#BB722E]"
               style={{ width: `${pendingPct}%` }}
               title={`Pending: ${week.pending}`}
             />
           )}
         </div>
 
-        <div className="flex gap-3 items-center text-xs font-mono font-medium flex-shrink-0">
-          <span className="text-threat-resolved">✓ {week.solved}</span>
-          <span className="text-primary">⚙ {week.processed}</span>
-          <span className="text-threat-medium">⏳ {week.pending}</span>
-          <span className="text-text-ghost">/ {total}</span>
+        <div className="flex gap-3 items-center text-xs font-medium tabular-nums flex-shrink-0">
+          <span className="text-[#166048]">Solved {week.solved}</span>
+          <span className="text-[#205493]">Processed {week.processed}</span>
+          <span className="text-[#88520E]">Pending {week.pending}</span>
+          <span className="text-[#526477]">/ {total}</span>
         </div>
 
         {week.pending > 0 && (
           <button
+            type="button"
             onClick={() => setExpanded((e) => !e)}
-            className="ml-2 flex items-center gap-1 text-[10px] uppercase tracking-wider font-semibold text-threat-medium hover:text-threat-high transition-colors flex-shrink-0"
+            className="text-xs font-semibold text-[#205493] hover:underline inline-flex items-center gap-1"
           >
             {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-            <span>{expanded ? "Hide" : "View"} reasons</span>
+            <span>{expanded ? "Hide reasons" : "View reasons"}</span>
           </button>
         )}
       </div>
 
-      {/* Pending reasons drill-down */}
       {expanded && week.pending_items.length > 0 && (
-        <div className="border-t border-border-inactive bg-void divide-y divide-border-inactive">
+        <div className="border-t border-[#DCE3EB] bg-white divide-y divide-[#DCE3EB]">
           {week.pending_items.map((item, idx) => (
-            <div key={idx} className="px-5 py-3">
-              <div className="flex items-start gap-3">
-                <FileWarning size={14} className="text-threat-medium mt-0.5 flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-1.5">
-                    <span className="text-xs font-semibold text-text-high">
-                      {item.citizen_name}
-                    </span>
-                    <span className="text-[10px] font-mono text-text-ghost">
-                      #{item.complaint_id.slice(0, 8)}
-                    </span>
-                    <span
-                      className={`text-[10px] font-semibold px-2 py-0.5 rounded border ${SEVERITY_COLORS[item.severity] || SEVERITY_COLORS.Unknown
-                        }`}
-                    >
-                      {item.severity}
-                    </span>
-                    <span className="text-[10px] font-mono text-text-muted bg-surface-2 px-2 py-0.5 rounded border border-border-inactive">
-                      {item.crime_type}
-                    </span>
-                  </div>
-                  <p className="text-xs text-text-muted font-mono leading-relaxed">{item.reason}</p>
-                </div>
+            <div key={idx} className="px-4 py-3">
+              <div className="flex items-center gap-2 flex-wrap mb-1">
+                <span className="text-sm font-semibold text-[#172B44]">
+                  {item.citizen_name}
+                </span>
+                <span className="text-xs font-mono text-[#526477]">
+                  #{item.complaint_id.slice(0, 8)}
+                </span>
+                <span
+                  className={`text-xs font-medium px-2 py-0.5 rounded-[4px] ${
+                    SEVERITY_COLORS[item.severity] || SEVERITY_COLORS.Unknown
+                  }`}
+                >
+                  {item.severity}
+                </span>
+                <span className="text-xs text-[#526477] bg-[#F3F7FC] px-2 py-0.5 rounded-[4px]">
+                  {item.crime_type}
+                </span>
               </div>
+              <p className="text-sm text-[#526477] m-0">{item.reason}</p>
             </div>
           ))}
         </div>
@@ -137,81 +107,61 @@ function WeekRow({ week }: { week: WeeklyBreakdown }) {
 }
 
 function OfficerCard({ officer }: { officer: OfficerReportEntry }) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const resolutionRate =
     officer.total_complaints > 0
       ? Math.round((officer.total_solved / officer.total_complaints) * 100)
       : 0;
 
-  const rateColor =
-    resolutionRate >= 70
-      ? "text-threat-resolved"
-      : resolutionRate >= 40
-        ? "text-threat-medium"
-        : "text-threat-critical";
-
   return (
-    <div className="bg-surface-1 border border-border-inactive shadow-sm rounded-lg overflow-hidden group">
-      {/* Officer header */}
-      <div className="bg-void px-5 py-4 flex items-center justify-between border-b border-border-inactive group-hover:border-primary/30 transition-colors">
-        <div className="flex items-center gap-4">
-          <div className="w-10 h-10 rounded border border-primary/50 bg-primary/10 flex items-center justify-center text-primary font-bold text-lg font-mono flex-shrink-0 shadow-[0_0_10px_rgba(14,235,227,0.1)]">
-            {officer.officer_name.split(" ").slice(-1)[0]?.[0] || "O"}
-          </div>
-          <div>
-            <h3 className="text-sm font-bold text-text-high tracking-wide">{officer.officer_name}</h3>
-            <p className="text-[10px] font-mono text-primary mt-0.5 uppercase tracking-widest">
-              {officer.crime_specialization.join(", ") || "General Crimes"}
-            </p>
-          </div>
+    <div className="cpg-box p-0 overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setExpanded((c) => !c)}
+        className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left bg-white hover:bg-[#F8FAFC] border-b border-[#DCE3EB]"
+        aria-expanded={expanded}
+      >
+        <div>
+          <h3 className="text-[17px] font-semibold text-[#172B44] m-0">
+            {officer.officer_name}
+          </h3>
+          <p className="text-sm text-[#526477] m-0 mt-0.5">
+            {officer.crime_specialization.join(", ") || "General cybercrimes"} ·{" "}
+            {officer.total_complaints} cases
+          </p>
         </div>
         <div className="flex items-center gap-4">
           <div className="text-right">
-            <p className={`text-xl font-bold font-mono ${rateColor}`}>{resolutionRate}%</p>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-text-ghost">Resolution Rate</p>
+            <span className="text-lg font-semibold text-[#172B44] tabular-nums">
+              {resolutionRate}%
+            </span>
+            <span className="block text-xs text-[#526477]">Resolution rate</span>
           </div>
-          <button
-            onClick={() => setCollapsed((c) => !c)}
-            className="text-text-ghost hover:text-primary transition-colors p-1"
-          >
-            {collapsed ? <ChevronDown size={20} /> : <ChevronUp size={20} />}
-          </button>
+          {expanded ? (
+            <ChevronUp size={18} className="text-[#526477]" />
+          ) : (
+            <ChevronDown size={18} className="text-[#526477]" />
+          )}
         </div>
-      </div>
+      </button>
 
-      {/* Summary pills */}
-      <div className="flex gap-3 px-5 py-3 bg-surface-2 border-b border-border-inactive flex-wrap">
-        <StatPill
-          label="Solved"
-          value={officer.total_solved}
-          color="border-threat-resolved/30 bg-threat-resolved/10 text-threat-resolved"
-        />
-        <StatPill
-          label="Processed"
-          value={officer.total_processed}
-          color="border-primary/30 bg-primary/10 text-primary"
-        />
-        <StatPill
-          label="Pending"
-          value={officer.total_pending}
-          color="border-threat-medium/30 bg-threat-medium/10 text-threat-medium"
-        />
-        <StatPill
-          label="Total"
-          value={officer.total_complaints}
-          color="border-border-inactive bg-void text-text-muted"
-        />
-      </div>
+      {expanded && (
+        <div className="p-5 space-y-4">
+          <div className="cpg-stats">
+            <StatCard title="Solved" value={officer.total_solved} />
+            <StatCard title="Processed" value={officer.total_processed} />
+            <StatCard title="Pending" value={officer.total_pending} />
+            <StatCard title="Total" value={officer.total_complaints} />
+          </div>
 
-      {/* Weekly breakdown */}
-      {!collapsed && (
-        <div className="px-5 py-4 space-y-3">
-          <p className="label-tactical text-text-ghost mb-3 flex items-center gap-2">
-            <TrendingUp size={14} className="text-primary" /> Weekly Breakdown
-          </p>
-          {officer.weekly_breakdown.map((week) => (
-            <WeekRow key={week.week_label} week={week} />
-          ))}
+          <div className="space-y-2">
+            <h4 className="text-sm font-semibold text-[#172B44] m-0">
+              Weekly breakdown
+            </h4>
+            {officer.weekly_breakdown.map((week) => (
+              <WeekRow key={week.week_label} week={week} />
+            ))}
+          </div>
         </div>
       )}
     </div>
@@ -244,141 +194,76 @@ export default function OfficerReport() {
   const totalOfficers = data?.officers.length ?? 0;
   const totalSolved = data?.officers.reduce((s, o) => s + o.total_solved, 0) ?? 0;
   const totalPending = data?.officers.reduce((s, o) => s + o.total_pending, 0) ?? 0;
-  const totalComplaints = data?.officers.reduce((s, o) => s + o.total_complaints, 0) ?? 0;
+  const totalComplaints =
+    data?.officers.reduce((s, o) => s + o.total_complaints, 0) ?? 0;
 
   return (
-    <div className="space-y-6">
-      {/* Page header */}
-      <div className="flex items-start justify-between flex-wrap gap-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-text-high flex items-center gap-2">
-            <ClipboardList size={24} className="text-primary" />
-            Officer Weekly Report
+          <h1 className="text-[29px] font-semibold text-[#172B44] m-0">
+            Officer weekly report
           </h1>
-          <p className="text-sm font-mono text-text-muted mt-1">
+          <small className="text-sm text-[#526477]">
             Week-wise complaint resolution status by assigned officer
-          </p>
+          </small>
         </div>
 
-        <div className="flex items-center gap-3">
-          {/* Week selector */}
-          <div className="flex items-center gap-2 bg-surface-1 border border-border-inactive rounded px-3 py-1.5 shadow-sm">
-            <Calendar size={14} className="text-text-ghost" />
-            <span className="label-tactical text-text-ghost">View:</span>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center bg-white border border-[#DCE3EB] rounded p-1 gap-1">
             {WEEK_OPTIONS.map((w) => (
               <button
                 key={w}
+                type="button"
                 onClick={() => setWeeks(w)}
-                className={`text-xs font-mono font-semibold px-2 py-1 rounded transition-colors ${weeks === w
-                    ? "bg-primary text-void shadow-glow-cyan"
-                    : "text-text-muted hover:bg-surface-2 hover:text-text-high"
-                  }`}
+                className={`px-3 py-1.5 text-sm font-semibold rounded transition-colors ${
+                  weeks === w
+                    ? "bg-[#144B84] text-white"
+                    : "text-[#263749] hover:bg-[#F3F7FC]"
+                }`}
               >
-                {w}W
+                {w} weeks
               </button>
             ))}
           </div>
 
           <button
+            type="button"
             onClick={() => fetchReport(weeks)}
             disabled={loading}
-            className="flex items-center gap-2 text-xs font-semibold bg-surface-1 border border-border-inactive hover:bg-surface-2 text-text-ghost hover:text-primary uppercase tracking-wider px-4 py-2 rounded transition-all disabled:opacity-50"
+            className="cpg-outline min-h-[40px] py-1.5 px-4 text-sm"
           >
-            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
-            Refresh
+            <RefreshCw size={15} className={loading ? "animate-spin" : ""} aria-hidden="true" />
+            <span>Refresh</span>
           </button>
         </div>
       </div>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-        {[
-          {
-            label: "Active Officers",
-            value: totalOfficers,
-            icon: UserCheck,
-            color: "text-primary",
-            bg: "bg-primary/5",
-            border: "border-primary/20",
-          },
-          {
-            label: "Total Complaints",
-            value: totalComplaints,
-            icon: ClipboardList,
-            color: "text-text-high",
-            bg: "bg-surface-1",
-            border: "border-border-inactive",
-          },
-          {
-            label: "Resolved",
-            value: totalSolved,
-            icon: CheckCircle2,
-            color: "text-threat-resolved",
-            bg: "bg-threat-resolved/5",
-            border: "border-threat-resolved/20",
-          },
-          {
-            label: "Pending",
-            value: totalPending,
-            icon: AlertTriangle,
-            color: "text-threat-medium",
-            bg: "bg-threat-medium/5",
-            border: "border-threat-medium/20",
-          },
-        ].map(({ label, value, icon: Icon, color, bg, border }) => (
-          <div
-            key={label}
-            className={`flex items-center gap-4 ${bg} border ${border} rounded px-5 py-4 shadow-sm`}
-          >
-            <div className={`p-2 rounded bg-void/50 border ${border}`}>
-               <Icon size={20} className={color} />
-            </div>
-            <div>
-              <p className={`text-2xl font-mono font-bold ${color}`}>{value}</p>
-              <p className="label-tactical text-text-muted">{label}</p>
-            </div>
-          </div>
-        ))}
+      {/* Summary metrics */}
+      <div className="cpg-stats">
+        <StatCard title="Active officers" value={totalOfficers} loading={loading} />
+        <StatCard title="Total complaints" value={totalComplaints} loading={loading} />
+        <StatCard title="Resolved" value={totalSolved} loading={loading} />
+        <StatCard title="Pending" value={totalPending} loading={loading} />
       </div>
-
-      {/* Legend */}
-      <div className="flex items-center gap-5 text-[10px] font-mono font-semibold uppercase tracking-wider text-text-ghost flex-wrap bg-surface-1 border border-border-inactive px-4 py-2 rounded">
-        <span className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-threat-resolved shadow-[0_0_5px_rgba(22,163,74,0.5)]" /> Solved / Resolved
-        </span>
-        <span className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-primary shadow-[0_0_5px_rgba(14,235,227,0.5)]" /> Processed / In Progress
-        </span>
-        <span className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-threat-medium shadow-[0_0_5px_rgba(234,179,8,0.5)]" /> Pending
-        </span>
-      </div>
-
-      {/* Content */}
-      {loading && (
-        <div className="flex flex-col items-center justify-center py-24 text-text-ghost">
-          <RefreshCw size={32} className="animate-spin mb-4 text-primary" />
-          <span className="label-tactical">Decrypting officer report logs…</span>
-        </div>
-      )}
 
       {error && !loading && (
-        <div className="bg-threat-critical/10 border border-threat-critical/30 rounded px-5 py-4 text-sm font-mono text-threat-critical flex items-center gap-3">
-          <AlertTriangle size={18} />
+        <div
+          role="alert"
+          className="text-sm font-medium text-[#9A312B] bg-[#FCE9E6] border border-[#9A312B]/25 px-4 py-3 rounded"
+        >
           {error}
         </div>
       )}
 
       {!loading && !error && data && data.officers.length === 0 && (
-        <div className="bg-surface-1 border border-border-inactive rounded px-5 py-16 text-center text-text-ghost">
-          <Clock size={48} className="mx-auto mb-4 opacity-20" />
-          <p className="text-sm font-semibold font-mono text-text-muted">No complaints found for the selected period</p>
-          <p className="text-xs mt-2 font-mono">Try increasing the week range using the selector above</p>
+        <div className="cpg-box text-center py-12 text-[#526477]">
+          No complaints found for the selected {weeks}-week period.
         </div>
       )}
 
       {!loading && !error && data && data.officers.length > 0 && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {data.officers.map((officer) => (
             <OfficerCard key={officer.officer_name} officer={officer} />
           ))}
@@ -386,14 +271,12 @@ export default function OfficerReport() {
       )}
 
       {data?.generated_at && (
-        <p className="text-[10px] font-mono uppercase tracking-widest text-text-ghost text-right">
-          Report generated at{" "}
-          <span className="text-primary ml-1">
-            {new Date(data.generated_at).toLocaleString("en-IN", {
-              dateStyle: "medium",
-              timeStyle: "short",
-            })}
-          </span>
+        <p className="text-xs text-[#526477] text-right m-0">
+          Generated{" "}
+          {new Date(data.generated_at).toLocaleString("en-IN", {
+            dateStyle: "medium",
+            timeStyle: "short",
+          })}
         </p>
       )}
     </div>

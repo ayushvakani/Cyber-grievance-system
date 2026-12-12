@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { X, Brain, CheckCircle, AlertTriangle, Loader2, ChevronRight } from "lucide-react";
+import { X, Loader2 } from "lucide-react";
 import { api } from "../../services/api";
 
 interface InsightsPanelProps {
@@ -9,15 +9,9 @@ interface InsightsPanelProps {
 }
 
 const verdictStyle = (verdict: string) => {
-  if (verdict === "CORRECT") return "bg-threat-resolved/10 text-threat-resolved border-threat-resolved/30";
-  if (verdict === "AMBIGUOUS") return "bg-threat-high/10 text-threat-high border-threat-high/30";
-  return "bg-threat-critical/10 text-threat-critical border-threat-critical/30";
-};
-
-const verdictIcon = (verdict: string) => {
-  if (verdict === "CORRECT") return <CheckCircle size={14} />;
-  if (verdict === "AMBIGUOUS") return <AlertTriangle size={14} />;
-  return <AlertTriangle size={14} />;
+  if (verdict === "CORRECT") return "bg-[#E3F3ED] text-[#166048]";
+  if (verdict === "AMBIGUOUS") return "bg-[#FFF1D6] text-[#88520E]";
+  return "bg-[#FCE9E6] text-[#9A312B]";
 };
 
 export default function InsightsPanel({ complaintId, onClose }: InsightsPanelProps) {
@@ -36,29 +30,31 @@ export default function InsightsPanel({ complaintId, onClose }: InsightsPanelPro
     setStreamedText("");
     setIsGenerating(false);
 
-    api.streamComplaintInsights(
-      complaintId,
-      (chunk) => {
-        if (chunk.type === "metadata") {
-          setData(chunk);
-          setLoading(false);
-          setIsGenerating(true);
-        } else if (chunk.type === "chunk") {
-          setStreamedText((prev) => prev + chunk.content);
-        } else if (chunk.type === "error") {
-          setError(chunk.content);
+    api
+      .streamComplaintInsights(
+        complaintId,
+        (chunk) => {
+          if (chunk.type === "metadata") {
+            setData(chunk);
+            setLoading(false);
+            setIsGenerating(true);
+          } else if (chunk.type === "chunk") {
+            setStreamedText((prev) => prev + chunk.content);
+          } else if (chunk.type === "error") {
+            setError(chunk.content);
+            setLoading(false);
+            setIsGenerating(false);
+          }
+        },
+        (err) => {
+          setError(err);
           setLoading(false);
           setIsGenerating(false);
         }
-      },
-      (err) => {
-        setError(err);
-        setLoading(false);
+      )
+      .finally(() => {
         setIsGenerating(false);
-      }
-    ).finally(() => {
-      setIsGenerating(false);
-    });
+      });
   }, [complaintId]);
 
   if (!complaintId) return null;
@@ -68,146 +64,180 @@ export default function InsightsPanel({ complaintId, onClose }: InsightsPanelPro
   const avgScore = data?.crag_avg_score ?? 0;
   const confidence = insights?.confidence_score ?? 0;
   const fraudAlert = insights?.fraud_network_alert;
+  const lowConfidence = verdict === "AMBIGUOUS" || verdict === "INCORRECT" || confidence < 0.6;
 
-  // Extract from streamed text
-  const recMatch = streamedText.match(/RECOMMENDATION:?\*?\*?\n?([\s\S]*?)(?:\n\n\s*\*?\*?ACTIONS:|$)/i);
+  const recMatch = streamedText.match(
+    /RECOMMENDATION:?\*?\*?\n?([\s\S]*?)(?:\n\n\s*\*?\*?ACTIONS:|$)/i
+  );
   const actMatch = streamedText.match(/ACTIONS:?\*?\*?\n?([\s\S]*?)$/i);
-  
-  let officer_recommendation = "";
+
+  let officerRecommendation = "";
   if (recMatch) {
-      officer_recommendation = recMatch[1].trim().replace(/\*\*/g, '');
+    officerRecommendation = recMatch[1].trim().replace(/\*\*/g, "");
   } else if (streamedText.length > 0 && !actMatch) {
-      // If we have text but no matches yet, just show the text being streamed
-      officer_recommendation = streamedText.replace(/\*\*/g, '');
+    officerRecommendation = streamedText.replace(/\*\*/g, "");
   } else {
-      officer_recommendation = insights?.officer_recommendation || (isGenerating ? "Generating recommendation..." : "No recommendation generated.");
+    officerRecommendation =
+      insights?.officer_recommendation ||
+      (isGenerating ? "Generating recommendation..." : "No recommendation generated.");
   }
 
-  const suggested_actions = actMatch ? actMatch[1].split('\n').map(s => s.replace(/^[-\*]\s*/, '').replace(/\*\*/g, '').trim()).filter(Boolean) : (insights?.suggested_actions || []);
+  const suggestedActions: string[] = actMatch
+    ? actMatch[1]
+        .split("\n")
+        .map((s) => s.replace(/^[-*]\s*/, "").replace(/\*\*/g, "").trim())
+        .filter(Boolean)
+    : insights?.suggested_actions || [];
 
   return (
-    <>
-      {/* Overlay */}
+    <div
+      className="cpg-drawer-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="insights-drawer-title"
+      onClick={onClose}
+    >
       <div
-        className="fixed inset-0 bg-void/80 backdrop-blur-sm z-40"
-        onClick={onClose}
-      />
-
-      {/* Panel */}
-      <div className="fixed top-0 right-0 h-full w-[500px] bg-surface-1 shadow-2xl shadow-void/50 z-50 flex flex-col border-l border-primary/30 overflow-hidden text-text-high">
+        className="cpg-drawer-content flex flex-col"
+        onClick={(e) => e.stopPropagation()}
+      >
         {/* Header */}
-        <div className="bg-void border-b border-border-inactive px-5 py-4 flex items-center justify-between flex-shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-1.5 bg-primary/10 rounded-md border border-primary/20 text-primary">
-              <Brain size={18} />
-            </div>
-            <div>
-              <p className="font-bold text-sm tracking-wide text-text-high">AI Insights Panel</p>
-              <p className="text-xs text-text-ghost font-mono mt-0.5">{complaintId}</p>
-            </div>
+        <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#DCE3EB]">
+          <div>
+            <h2 id="insights-drawer-title" className="text-[19px] font-semibold text-[#172B44] m-0">
+              Investigation insights
+            </h2>
+            <p className="text-sm text-[#526477] font-mono m-0 mt-1 break-all">
+              {complaintId}
+            </p>
           </div>
-          <button onClick={onClose} className="text-text-muted hover:text-primary transition-colors hover:bg-surface-2 p-1.5 rounded-md">
-            <X size={18} />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="p-1.5 text-[#526477] hover:text-[#172B44] rounded hover:bg-[#F3F7FC]"
+          >
+            <X size={20} />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto p-5 pb-24 space-y-6">
+        <div className="flex-1 overflow-y-auto pt-5 space-y-5">
           {loading && (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <Loader2 size={32} className="text-primary animate-spin shadow-glow-cyan rounded-full" />
-              <p className="text-sm font-mono text-primary animate-pulse tracking-widest uppercase">Generating Insights...</p>
-              <p className="text-xs text-text-ghost font-mono">Running Graph RAG + CRAG Pipeline</p>
+            <div className="py-16 flex flex-col items-center justify-center text-center gap-3">
+              <Loader2 size={28} className="text-[#205493] animate-spin" />
+              <p className="text-sm font-semibold text-[#172B44] m-0">
+                Running investigation analysis...
+              </p>
+              <p className="text-xs text-[#526477] m-0">
+                Retrieving graph links and legal references
+              </p>
             </div>
           )}
 
           {error && (
-            <div className="flex items-center gap-2 text-sm text-threat-critical bg-threat-critical/10 border border-threat-critical/30 px-4 py-3 rounded-lg font-mono">
-              <AlertTriangle size={16} />
-              {error}
+            <div
+              role="alert"
+              className="text-sm font-medium text-[#9A312B] bg-[#FCE9E6] border border-[#9A312B]/25 px-4 py-3 rounded"
+            >
+              Analysis failed: {error}
             </div>
           )}
 
-          {!loading && data && (
-            <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-500">
-              {/* CRAG Verdict */}
-              <div className="bg-void border border-border-inactive rounded-lg p-4">
-                <p className="label-tactical text-text-ghost mb-3">CRAG Verdict</p>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-bold border ${verdictStyle(verdict)} uppercase tracking-wider`}>
-                    {verdictIcon(verdict)}
-                    {verdict}
+          {!loading && !error && data && (
+            <>
+              <div className="cpg-notice text-sm">
+                {lowConfidence
+                  ? "Low-confidence or ambiguous assessment — verify all evidence before acting."
+                  : "AI assessment — verify against submitted evidence before acting."}
+              </div>
+
+              {/* CRAG Assessment */}
+              <div>
+                <h3 className="text-[17px] font-semibold text-[#172B44] mb-2">
+                  CRAG assessment
+                </h3>
+                <div className="flex flex-wrap items-center gap-2.5 text-sm">
+                  {verdict && (
+                    <span
+                      className={`px-2.5 py-1 rounded-[4px] text-xs font-semibold ${verdictStyle(
+                        verdict
+                      )}`}
+                    >
+                      {verdict}
+                    </span>
+                  )}
+                  <span className="text-[#263749] tabular-nums">
+                    Relevance {(avgScore * 100).toFixed(0)}%
                   </span>
-                  <span className="text-xs text-text-muted font-mono bg-surface-2 px-2 py-1 rounded">
-                    Relevance: <span className="font-semibold text-text-high">{(avgScore * 100).toFixed(0)}%</span>
-                  </span>
-                  <span className="text-xs text-text-muted font-mono bg-surface-2 px-2 py-1 rounded">
-                    Confidence: <span className="font-semibold text-primary">{(confidence * 100).toFixed(0)}%</span>
+                  <span className="text-[#526477]">·</span>
+                  <span className="text-[#263749] tabular-nums">
+                    Confidence {(confidence * 100).toFixed(0)}%
                   </span>
                 </div>
               </div>
 
               {/* Fraud Network Alert */}
               {fraudAlert && (
-                <div className="flex items-center gap-3 bg-threat-critical/10 border border-threat-critical/30 px-4 py-3 rounded-lg text-sm text-threat-critical font-semibold shadow-[0_0_15px_rgba(239,68,68,0.1)]">
-                  <AlertTriangle size={18} className="animate-pulse" />
-                  <span className="uppercase tracking-wide text-xs">Fraud Network Detected — possible gang involvement</span>
+                <div className="bg-[#FCE9E6] border border-[#9A312B]/25 text-[#9A312B] px-4 py-3 rounded text-sm font-semibold">
+                  Fraud network detected — possible linked cases or gang involvement.
                 </div>
               )}
 
               {/* Officer Recommendation */}
-              <div className="relative">
-                <p className="label-tactical text-primary mb-2 flex items-center gap-2">
-                  <Brain size={14} />
-                  Officer Recommendation
-                </p>
-                <div className="bg-surface-2 border border-border-inactive rounded-lg p-5 text-sm text-text-high leading-relaxed whitespace-pre-wrap font-mono shadow-inner">
-                  {officer_recommendation}
+              <div>
+                <h3 className="text-[17px] font-semibold text-[#172B44] mb-2">
+                  Officer recommendation
+                </h3>
+                <p className="text-[15px] text-[#263749] leading-relaxed whitespace-pre-wrap m-0">
+                  {officerRecommendation}
                   {isGenerating && (
-                    <span className="inline-block w-2 h-4 ml-1 bg-primary animate-pulse align-middle" />
+                    <span className="inline-block w-1.5 h-4 ml-1 bg-[#205493] animate-pulse align-middle" />
                   )}
-                </div>
+                </p>
               </div>
 
               {/* Suggested Actions */}
-              {suggested_actions.length > 0 && (
+              {suggestedActions.length > 0 && (
                 <div>
-                  <p className="label-tactical text-text-ghost mb-3">Suggested Actions</p>
-                  <ul className="space-y-2 bg-void border border-border-inactive rounded-lg p-4">
-                    {suggested_actions.map((action: string, i: number) => (
-                      <li key={i} className="flex items-start gap-3 text-sm text-text-high font-mono">
-                        <span className="text-primary mt-0.5 flex-shrink-0 opacity-70">[{i + 1}]</span>
-                        <span className="leading-relaxed">{action}</span>
-                      </li>
+                  <h3 className="text-[17px] font-semibold text-[#172B44] mb-2">
+                    Suggested actions
+                  </h3>
+                  <ol className="pl-5 space-y-1.5 text-[15px] text-[#263749] m-0">
+                    {suggestedActions.map((action, i) => (
+                      <li key={i}>{action}</li>
                     ))}
-                  </ul>
+                  </ol>
                 </div>
               )}
 
-              {/* Related Case IDs */}
+              {/* Related Cases */}
               {insights?.related_case_ids?.length > 0 && (
                 <div>
-                  <p className="label-tactical text-text-ghost mb-3">Related Cases</p>
+                  <h3 className="text-[17px] font-semibold text-[#172B44] mb-2">
+                    Related complaints
+                  </h3>
                   <div className="flex flex-wrap gap-2">
-                    {insights.related_case_ids.map((id: string) => (
-                      <button 
-                        key={id} 
+                    {insights.related_case_ids.map((relatedId: string) => (
+                      <button
+                        key={relatedId}
+                        type="button"
                         onClick={() => {
                           onClose();
-                          navigate(`/admin/complaints/${id}`);
+                          navigate(`/admin/complaints/${relatedId}`);
                         }}
-                        className="text-xs font-mono bg-primary/10 text-primary border border-primary/30 px-3 py-1.5 rounded hover:bg-primary/20 hover:shadow-glow-cyan transition-all cursor-pointer"
+                        className="text-xs font-mono font-semibold text-[#205493] bg-[#F3F7FC] border border-[#DCE3EB] px-2.5 py-1.5 rounded hover:bg-[#EAF2FC]"
                       >
-                        {id}
+                        {relatedId}
                       </button>
                     ))}
                   </div>
                 </div>
               )}
-            </div>
+            </>
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }

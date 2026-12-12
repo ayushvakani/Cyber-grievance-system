@@ -1,46 +1,46 @@
-import { Shield, Search } from "lucide-react";
+import { NavLink, Link } from "react-router-dom";
+import BrandMark from "../ui/BrandMark";
 
-// Tactical Dark Header — Cyber Grievance Intelligence System
+const publicLinks = [
+  { to: "/", label: "Home", end: true },
+  { to: "/submit", label: "File a complaint", end: false },
+  { to: "/status", label: "Track complaint", end: false },
+  { to: "/admin/login", label: "Officer login", end: false },
+];
+
 export default function GovHeader() {
   return (
-    <header className="bg-surface-1 text-text-high border-b border-border-inactive">
-      {/* Top tactical stripe */}
-      <div className="bg-void px-6 py-1.5 flex items-center justify-between border-b border-border-inactive">
-        <span className="label-tactical text-primary-light tracking-widest">
-          Cyber Grievance Portal
-        </span>
-        <span className="text-text-ghost text-[11px] font-mono">
-          Ministry of Home Affairs — Cyber Crime Division
-        </span>
-      </div>
+    <header className="bg-white border-b border-[#DCE3EB]">
+      <div className="cpg-header-wrap min-h-[72px] py-3 md:py-0 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-4">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2.5 text-[#17365D] no-underline font-semibold text-[18px] md:text-[19px] tracking-[-0.018em] leading-tight hover:text-[#17365D]"
+          >
+            <BrandMark />
+            <span>Cyber Public Grievance System</span>
+          </Link>
 
-      {/* Main header bar */}
-      <div className="px-6 py-3 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          {/* Shield Logo */}
-          <div className="w-10 h-10 rounded bg-primary/10 border border-primary/30 flex items-center justify-center flex-shrink-0">
-            <Shield size={20} className="text-primary" />
-          </div>
-
-          <div>
-            <h1 className="text-lg font-bold tracking-tight leading-tight text-text-high">
-              Cyber Public Grievance System
-            </h1>
-            <p className="text-[11px] text-text-muted font-medium">
-              AI-Powered Complaint Investigation Portal — Official Use Only
-            </p>
-          </div>
-        </div>
-
-        {/* Search bar */}
-        <div className="hidden md:flex items-center gap-2 bg-void border border-border-inactive rounded px-3 py-2 w-72 focus-within:border-primary focus-within:shadow-glow-cyan transition-all">
-          <Search size={14} className="text-text-ghost" />
-          <input
-            type="text"
-            placeholder="Search complaints, IPs, entities..."
-            className="bg-transparent text-sm text-text-high placeholder-text-ghost outline-none w-full font-mono text-[13px]"
-          />
-        </div>
+          <nav
+            aria-label="Public navigation"
+            className="flex items-center justify-between md:justify-end gap-3 md:gap-[23px] text-[14px] md:text-[16px] font-medium w-full md:w-auto"
+          >
+            {publicLinks.map(({ to, label, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  `py-2 md:py-1.5 no-underline border-b-[3px] transition-colors whitespace-nowrap ${
+                    isActive
+                      ? "border-[#C77818] text-[#124578] font-semibold"
+                      : "border-transparent text-[#263749] hover:text-[#205493]"
+                  }`
+                }
+              >
+                {label}
+              </NavLink>
+            ))}
+        </nav>
       </div>
     </header>
   );
