@@ -207,4 +207,14 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+
+  .sidebar-illustration {
+    display: flex;
+  }
+
+  @media (max-height: 760px) {
+    .sidebar-illustration {
+      display: none;
+    }
+  }
 }

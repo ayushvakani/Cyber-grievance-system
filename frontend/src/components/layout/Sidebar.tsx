@@ -3,6 +3,7 @@ import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import { api } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import BrandMark from "../ui/BrandMark";
+import caseFileIllustration from "../../assets/sidebar-case-file.png";
 import {
   LayoutDashboard,
   Files,
@@ -76,37 +77,48 @@ export default function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
         )}
       </div>
 
-      {/* Nav links */}
-      <nav aria-label="Officer navigation" className="flex-1 overflow-y-auto">
-        {officerNavItems.map(({ to, label, icon: Icon }) => {
-          const isComplaintsSection =
-            to === "/admin/complaints" && location.pathname.startsWith("/admin/complaints");
-          return (
-            <NavLink
-              key={to}
-              to={to}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-5 py-[11px] text-[15px] no-underline border-l-[3px] transition-colors ${
-                  isActive || isComplaintsSection
-                    ? "bg-[#EAF2FC] border-[#205493] text-[#123E69] font-semibold"
-                    : "border-transparent text-[#3A5268] font-medium hover:bg-[#EAF2FC]/60 hover:text-[#123E69]"
-                }`
-              }
-            >
-              <Icon size={18} className="flex-shrink-0" />
-              <span className="flex-1">{label}</span>
-              {label === "Alerts" && anomalyCount > 0 && (
-                <span className="bg-[#FCE9E6] text-[#9A312B] text-xs font-semibold px-1.5 py-0.5 rounded-[4px] tabular-nums">
-                  {anomalyCount}
-                </span>
-              )}
-            </NavLink>
-          );
-        })}
-      </nav>
+      {/* Nav links + centered case-file illustration */}
+      <div className="flex-1 flex flex-col min-h-0 overflow-y-auto">
+        <nav aria-label="Officer navigation" className="flex-none">
+          {officerNavItems.map(({ to, label, icon: Icon }) => {
+            const isComplaintsSection =
+              to === "/admin/complaints" && location.pathname.startsWith("/admin/complaints");
+            return (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-5 py-[11px] text-[15px] no-underline border-l-[3px] transition-colors ${
+                    isActive || isComplaintsSection
+                      ? "bg-[#EAF2FC] border-[#205493] text-[#123E69] font-semibold"
+                      : "border-transparent text-[#3A5268] font-medium hover:bg-[#EAF2FC]/60 hover:text-[#123E69]"
+                  }`
+                }
+              >
+                <Icon size={18} className="flex-shrink-0" />
+                <span className="flex-1">{label}</span>
+                {label === "Alerts" && anomalyCount > 0 && (
+                  <span className="bg-[#FCE9E6] text-[#9A312B] text-xs font-semibold px-1.5 py-0.5 rounded-[4px] tabular-nums">
+                    {anomalyCount}
+                  </span>
+                )}
+              </NavLink>
+            );
+          })}
+        </nav>
+
+        <div className="sidebar-illustration flex-1 items-center justify-center px-4 py-3">
+          <img
+            src={caseFileIllustration}
+            alt=""
+            aria-hidden="true"
+            className="w-[140px] h-auto max-h-full object-contain select-none pointer-events-none"
+          />
+        </div>
+      </div>
 
       {/* Footer */}
-      <div className="px-5 pt-4 mt-4 border-t border-[#DCE3EB] space-y-2.5 text-sm">
+      <div className="mt-auto px-5 pt-4 border-t border-[#DCE3EB] space-y-2.5 text-sm flex-shrink-0">
         <p className="text-xs text-[#526477] m-0">Officer workspace</p>
         <NavLink
           to="/"
